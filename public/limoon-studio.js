@@ -358,6 +358,13 @@
     mvScript.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
     document.head.appendChild(mvScript);
   }
+  // Load Emre Art Studio live visitor telemetry for Komuta Merkezi
+  if (!document.querySelector('script[src*="emre-tracker.js"]')) {
+    var trkScript = document.createElement('script');
+    trkScript.src = BASE + '/emre-tracker.js?v=1';
+    trkScript.defer = true;
+    document.head.appendChild(trkScript);
+  }
 
   // Build Modal DOM
   var modal = document.createElement('div');

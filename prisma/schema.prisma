@@ -138,3 +138,17 @@ model HomeCategory {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 }
+
+model SiteEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  site      String
+  event     String   @default("pageview")
+  path      String   @default("/")
+  visitorId String
+  device    String   @default("desktop")
+  referrer  String?
+  createdAt DateTime @default(now())
+
+  @@index([site, createdAt])
+  @@index([createdAt])
+}

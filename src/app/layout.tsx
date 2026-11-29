@@ -72,6 +72,10 @@ export default function RootLayout({
           type="module"
           strategy="afterInteractive"
         />
+        <Script
+          src="/emre-tracker.js"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

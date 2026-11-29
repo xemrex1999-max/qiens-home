@@ -368,8 +368,9 @@
       '<div class="lm2-head">' +
         '<div class="lm2-top">' +
           '<div class="lm2-tabs">' +
-            '<button type="button" class="lm2-tab act" data-tab="room">🛋️ Odayı Düzenle (Tek Tek Taşı/Çevir)</button>' +
-            '<button type="button" class="lm2-tab" data-tab="ar">📱 1:1 Hızlı AR (Odanda Gör)</button>' +
+            '<button type="button" class="lm2-tab act" data-tab="room">🛋️ Odayı Düzenle</button>' +
+            '<button type="button" class="lm2-tab" data-tab="ar">📱 1:1 Hızlı AR</button>' +
+            '<button type="button" class="lm2-tab" data-tab="tools">🧩 Modül &amp; Kapı Ölçü</button>' +
           '</div>' +
           '<button type="button" class="lm2-close" id="lm2-close">✕</button>' +
         '</div>' +
@@ -391,6 +392,36 @@
             '<button slot="ar-button" style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#1C1917;color:#FFF;border:1.5px solid #D4A017;border-radius:999px;padding:12px 24px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.3);">📱 Gerçek Ölçüyle Odama Koy (AR)</button>' +
           '</model-viewer>' +
         '</div>' +
+        '<div id="lm2-tools-host" style="display:none;width:100%;height:100%;overflow-y:auto;padding:18px;background:#FAF8F5;box-sizing:border-box;font-family:inherit;color:#1C1917;">' +
+          '<div style="max-width:680px;margin:0 auto;display:grid;gap:14px;">' +
+            '<div style="background:#fff;border:1px solid #E8E1D6;border-radius:16px;padding:16px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
+                '<div><div style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#B08416;text-transform:uppercase;">Modüler Takım Konfigüratörü</div><div style="font-size:12px;color:#6E655B;">Parça ve köşe yönünü seçin — toplam genişlik anında hesaplansın</div></div>' +
+                '<div style="text-align:right;"><div id="lm2-cfg-width" style="font-size:15px;font-weight:800;color:#1C1917;">~535 cm</div><div style="font-size:10px;color:#786B5E;">Tahmini Genişlik</div></div>' +
+              '</div>' +
+              '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">' +
+                '<div style="border:1px solid #E8E1D6;border-radius:12px;padding:8px;text-align:center;"><div style="font-size:11px;font-weight:700;margin-bottom:6px;">3\'lü Koltuk</div><div style="display:flex;justify-content:center;align-items:center;gap:8px;"><button type="button" data-lm-mod="s3" data-d="-1" style="width:24px;height:24px;border-radius:50%;border:1px solid #D6CEC2;background:#fff;cursor:pointer;">−</button><b id="lm2-s3">2</b><button type="button" data-lm-mod="s3" data-d="1" style="width:24px;height:24px;border-radius:50%;border:1px solid #D6CEC2;background:#fff;cursor:pointer;">+</button></div></div>' +
+                '<div style="border:1px solid #E8E1D6;border-radius:12px;padding:8px;text-align:center;"><div style="font-size:11px;font-weight:700;margin-bottom:6px;">2\'li Koltuk</div><div style="display:flex;justify-content:center;align-items:center;gap:8px;"><button type="button" data-lm-mod="s2" data-d="-1" style="width:24px;height:24px;border-radius:50%;border:1px solid #D6CEC2;background:#fff;cursor:pointer;">−</button><b id="lm2-s2">0</b><button type="button" data-lm-mod="s2" data-d="1" style="width:24px;height:24px;border-radius:50%;border:1px solid #D6CEC2;background:#fff;cursor:pointer;">+</button></div></div>' +
+                '<div style="border:1px solid #E8E1D6;border-radius:12px;padding:8px;text-align:center;"><div style="font-size:11px;font-weight:700;margin-bottom:6px;">Tekli Berjer</div><div style="display:flex;justify-content:center;align-items:center;gap:8px;"><button type="button" data-lm-mod="sb" data-d="-1" style="width:24px;height:24px;border-radius:50%;border:1px solid #D6CEC2;background:#fff;cursor:pointer;">−</button><b id="lm2-sb">1</b><button type="button" data-lm-mod="sb" data-d="1" style="width:24px;height:24px;border-radius:50%;border:1px solid #D6CEC2;background:#fff;cursor:pointer;">+</button></div></div>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+                '<button type="button" class="lm2-ori act" data-ori="Standart Takım" style="padding:6px 11px;border-radius:999px;border:1px solid #1C1917;background:#1C1917;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Standart Takım</button>' +
+                '<button type="button" class="lm2-ori" data-ori="Sağ Köşe" style="padding:6px 11px;border-radius:999px;border:1px solid #D6CEC2;background:#fff;color:#1C1917;font-size:11px;font-weight:700;cursor:pointer;">Sağ Köşe</button>' +
+                '<button type="button" class="lm2-ori" data-ori="Sol Köşe" style="padding:6px 11px;border-radius:999px;border:1px solid #D6CEC2;background:#fff;color:#1C1917;font-size:11px;font-weight:700;cursor:pointer;">Sol Köşe</button>' +
+              '</div>' +
+              '<button type="button" id="lm2-cfg-wa" style="width:100%;padding:11px 16px;border-radius:12px;border:none;background:#15803D;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">💬 Seçtiğim Modüller İçin WhatsApp Teklif Al</button>' +
+            '</div>' +
+            '<div style="background:#fff;border:1px solid #E8E1D6;border-radius:16px;padding:16px;">' +
+              '<div style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#B08416;text-transform:uppercase;margin-bottom:4px;">Kapı &amp; Asansör Ölçü Kontrolü</div>' +
+              '<div style="font-size:12px;color:#6E655B;margin-bottom:10px;">Evinizin kapı ve koridor ölçüsünü girip geçiş uygunluğunu anında kontrol edin</div>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">' +
+                '<label style="font-size:11px;font-weight:700;">Kapı Genişliği: <span id="lm2-dw-val" style="color:#B08416;">86 cm</span><input id="lm2-dw" type="range" min="65" max="120" value="86" style="width:100%;margin-top:4px;accent-color:#1C1917;"></label>' +
+                '<label style="font-size:11px;font-weight:700;">Koridor Genişliği: <span id="lm2-hw-val" style="color:#B08416;">115 cm</span><input id="lm2-hw" type="range" min="80" max="180" value="115" style="width:100%;margin-top:4px;accent-color:#1C1917;"></label>' +
+              '</div>' +
+              '<div id="lm2-door-res" style="padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:12px;font-weight:700;">✅ Sorunsuz Geçer — Kapı ve koridor ölçünüz koltuk takımı için uygundur.</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>' +
     '</div>';
   document.body.appendChild(modal);
@@ -399,8 +430,69 @@
   var colorBar = document.getElementById('lm2-color-bar');
   var threeHost = document.getElementById('lm2-three-host');
   var mvHost = document.getElementById('lm2-mv-host');
+  var toolsHost = document.getElementById('lm2-tools-host');
   var mvEl = document.getElementById('lm2-mv');
   var hintEl = document.getElementById('lm2-hint');
+
+  // Limoon Modular Configurator & Door Checker Logic
+  var lmCfg = { s3: 2, s2: 0, sb: 1, ori: 'Standart Takım' };
+  function updateLmCfg() {
+    var w = lmCfg.ori !== 'Standart Takım' ? (310 + lmCfg.sb * 85) : (lmCfg.s3 * 225 + lmCfg.s2 * 175 + lmCfg.sb * 85);
+    var el3 = document.getElementById('lm2-s3'); if (el3) el3.textContent = String(lmCfg.s3);
+    var el2 = document.getElementById('lm2-s2'); if (el2) el2.textContent = String(lmCfg.s2);
+    var elb = document.getElementById('lm2-sb'); if (elb) elb.textContent = String(lmCfg.sb);
+    var elw = document.getElementById('lm2-cfg-width'); if (elw) elw.textContent = '~' + w + ' cm';
+  }
+  modal.querySelectorAll('[data-lm-mod]').forEach(function (btn) {
+    btn.onclick = function () {
+      var k = btn.getAttribute('data-lm-mod');
+      var d = Number(btn.getAttribute('data-d'));
+      lmCfg[k] = Math.max(0, Math.min(4, lmCfg[k] + d));
+      updateLmCfg();
+    };
+  });
+  modal.querySelectorAll('.lm2-ori').forEach(function (btn) {
+    btn.onclick = function () {
+      lmCfg.ori = btn.getAttribute('data-ori');
+      modal.querySelectorAll('.lm2-ori').forEach(function (x) {
+        x.style.background = '#fff'; x.style.color = '#1C1917'; x.style.borderColor = '#D6CEC2';
+      });
+      btn.style.background = '#1C1917'; btn.style.color = '#fff'; btn.style.borderColor = '#1C1917';
+      updateLmCfg();
+    };
+  });
+  var cfgWaBtn = document.getElementById('lm2-cfg-wa');
+  if (cfgWaBtn) {
+    cfgWaBtn.onclick = function () {
+      var prodTitle = (document.querySelector('h1.product_title, h1') || {}).textContent || 'Limoon Home Takım';
+      var parts = [];
+      if (lmCfg.s3) parts.push(lmCfg.s3 + "x 3'lü Koltuk");
+      if (lmCfg.s2) parts.push(lmCfg.s2 + "x 2'li Koltuk");
+      if (lmCfg.sb) parts.push(lmCfg.sb + 'x Berjer');
+      var text = 'Merhaba Limoon Home, "' + prodTitle.trim() + '" için modül kombinim: ' + (parts.join(' + ') || 'Özel Kombin') + ' (' + lmCfg.ori + '). Fiyat teklifi alabilir miyim?';
+      window.open('https://wa.me/905334852216?text=' + encodeURIComponent(text), '_blank');
+    };
+  }
+  function updateLmDoor() {
+    var dw = Number((document.getElementById('lm2-dw') || {}).value || 86);
+    var hw = Number((document.getElementById('lm2-hw') || {}).value || 115);
+    var dwv = document.getElementById('lm2-dw-val'); if (dwv) dwv.textContent = dw + ' cm';
+    var hwv = document.getElementById('lm2-hw-val'); if (hwv) hwv.textContent = hw + ' cm';
+    var res = document.getElementById('lm2-door-res');
+    if (!res) return;
+    if (dw >= 80 && hw >= 100) {
+      res.style.background = '#ECFDF5'; res.style.borderColor = '#A7F3D0'; res.style.color = '#065F46';
+      res.textContent = '✅ Sorunsuz Geçer — Kapı (' + dw + ' cm) ve koridor (' + hw + ' cm) ölçünüz uygundur.';
+    } else if (dw >= 72 && hw >= 88) {
+      res.style.background = '#FFFBEB'; res.style.borderColor = '#FDE68A'; res.style.color = '#92400E';
+      res.textContent = '⚠️ Dar Geçiş — Ayak/kol demonte taşıma önerilir.';
+    } else {
+      res.style.background = '#FEF2F2'; res.style.borderColor = '#FECACA'; res.style.color = '#991B1B';
+      res.textContent = '❌ Standart Geçiş Dar — Demonte üretim opsiyonu için WhatsApp hattımızdan bilgi alabilirsiniz.';
+    }
+  }
+  var dwIn = document.getElementById('lm2-dw'); if (dwIn) dwIn.oninput = updateLmDoor;
+  var hwIn = document.getElementById('lm2-hw'); if (hwIn) hwIn.oninput = updateLmDoor;
 
   var activeTab = 'room';
   var selectedPieceId = 'sofa3';
@@ -461,17 +553,27 @@
       if (activeTab === 'room') {
         threeHost.style.display = 'block';
         mvHost.style.display = 'none';
+        if (toolsHost) toolsHost.style.display = 'none';
+        pieceBar.style.display = 'flex';
         colorBar.style.display = 'flex';
         if (selectedPieceId === 'all') selectedPieceId = 'sofa3';
         renderPieceBar();
         initThreeStudio();
-      } else {
+      } else if (activeTab === 'ar') {
         threeHost.style.display = 'none';
         mvHost.style.display = 'block';
+        if (toolsHost) toolsHost.style.display = 'none';
+        pieceBar.style.display = 'flex';
         colorBar.style.display = 'none';
         renderPieceBar();
         var chosen = PIECES.find(function (p) { return p.id === selectedPieceId; });
         mvEl.setAttribute('src', chosen ? chosen.url : FULL_SET_URL);
+      } else {
+        threeHost.style.display = 'none';
+        mvHost.style.display = 'none';
+        if (toolsHost) toolsHost.style.display = 'block';
+        pieceBar.style.display = 'none';
+        colorBar.style.display = 'none';
       }
     };
   });

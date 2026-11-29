@@ -5,15 +5,17 @@ import Link from 'next/link';
 import {
   ShoppingBag, MessageCircle, ShieldCheck, Truck, Wrench, CreditCard,
   X, Plus, Minus, CheckCircle2, Globe, Bot, Send, Box, Layers, ArrowRight,
-  ChevronRight, Phone, MapPin, Menu, Camera, Star, Quote
+  ChevronRight, Phone, MapPin, Menu, Camera, Star, Quote, SlidersHorizontal
 } from 'lucide-react';
 import { DemoThemeConfig, DemoProduct, SHARED_DEMO_PRODUCTS, DEMO_THEME_LIST, STORE_REVIEWS } from '@/data/demoThemes';
 import ShowroomRoomPlanner from '@/components/showroom/ShowroomRoomPlanner';
 import EuropeExportAndB2B from '@/components/shared/EuropeExportAndB2B';
+import AIRoomVisualizer from '@/components/shared/AIRoomVisualizer';
+import ProductAdvancedTools from '@/components/shared/ProductAdvancedTools';
 import { cn } from '@/lib/utils';
 
 type Lang = 'TR' | 'EN' | 'DE';
-type StudioTab = '3d' | 'export';
+type StudioTab = '3d' | 'ai-room' | 'export';
 
 const THEME_PRODUCT_ORDER: Record<string, string[]> = {
   'aura-luxe': ['ayca-yatak', 'imperator-koltuk', 'ayca-yemek', 'buglem-yatak', 'buglem-yemek', 'bohem-koltuk'],
@@ -147,13 +149,19 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
 
   const [lang, setLang] = useState<Lang>('TR');
   const [activeCat, setActiveCat] = useState<string>('Tümü');
+  const [filterFeature, setFilterFeature] = useState<string>('Tümü');
+  const [filterMaxWidth, setFilterMaxWidth] = useState<number>(320);
+  const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc' | 'rating'>('default');
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
   const [selectedProductModal, setSelectedProductModal] = useState<DemoProduct | null>(null);
   const [modalColor, setModalColor] = useState<string>('Doğal Meşe');
+  const [modalConfigPrice, setModalConfigPrice] = useState<number | null>(null);
+  const [modalConfigSummary, setModalConfigSummary] = useState<string>('');
 
   const [studioTab, setStudioTab] = useState<StudioTab>('3d');
   const [showroomModalOpen, setShowroomModalOpen] = useState<boolean>(false);
   const [showroomProduct, setShowroomProduct] = useState<DemoProduct>(orderedProducts[0]);
-  const [showroomMode, setShowroomMode] = useState<'full3d' | 'planner'>('planner');
+  const [showroomMode, setShowroomMode] = useState<'full3d' | 'planner' | 'ai-room'>('planner');
   const [showroomColor, setShowroomColor] = useState<string>(orderedProducts[0]?.colors[0]?.name || 'Krem Boucle');
   const [activeReviewIdx, setActiveReviewIdx] = useState<number>(0);
 
@@ -194,9 +202,32 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
   }, []);
 
   const filteredProducts = useMemo(() => {
-    if (activeCat === 'Tümü') return orderedProducts;
-    return orderedProducts.filter(p => p.category === activeCat);
-  }, [activeCat, orderedProducts]);
+    let list = activeCat === 'Tümü' ? [...orderedProducts] : orderedProducts.filter(p => p.category === activeCat);
+    if (filterFeature !== 'Tümü') {
+      list = list.filter(p => {
+        const hay = `${p.name} ${p.description} ${p.colors.map(c => c.name).join(' ')}`.toLocaleLowerCase('tr-TR');
+        if (filterFeature === 'Bazalı / Yataklı') return hay.includes('baza') || hay.includes('yatak') || hay.includes('karyola');
+        if (filterFeature === 'Açılır Masa') return hay.includes('açılır') || hay.includes('masa');
+        if (filterFeature === 'Bukle / Kadife') return hay.includes('boucle') || hay.includes('bukle') || hay.includes('kadife') || hay.includes('bohem');
+        if (filterFeature === 'Aynalı / Lüks') return hay.includes('aynalı') || hay.includes('lüks') || hay.includes('mermer') || hay.includes('gold');
+        return true;
+      });
+    }
+    if (filterMaxWidth < 320) {
+      list = list.filter(p => {
+        const widths = p.dimensions.flatMap(d => {
+          const m = d.size.match(/\d+/);
+          return m ? [Number(m[0])] : [];
+        });
+        const maxW = widths.length ? Math.max(...widths) : 220;
+        return maxW <= filterMaxWidth;
+      });
+    }
+    if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+    if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
+    return list;
+  }, [activeCat, orderedProducts, filterFeature, filterMaxWidth, sortBy]);
 
   const formatMoney = (val: number) => {
     if (lang === 'DE' || lang === 'EN') {
@@ -674,7 +705,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const active = activeCat === cat;
               return (
@@ -693,8 +724,86 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(!filtersOpen)}
+              className={cn(
+                'px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5',
+                theme.slug === 'aura-luxe' ? 'rounded-none' : 'rounded-full',
+                theme.borderClass
+              )}
+              style={filtersOpen ? { borderColor: theme.accentHex, color: theme.accentHex } : { color: theme.textMuted }}
+            >
+              <SlidersHorizontal size={13} /> Gelişmiş Filtre
+            </button>
           </div>
         </div>
+
+        {/* ADVANCED MULTI-FILTER PANEL (Feature / Max Width cm / Sort — No Delivery Time) */}
+        {filtersOpen && (
+          <div className={cn('rounded-2xl border p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs', theme.borderClass)} style={{ backgroundColor: theme.bgCard }}>
+            <div className="space-y-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.accentHex }}>Özellik &amp; Kumaş</div>
+              <div className="flex flex-wrap gap-1.5">
+                {['Tümü', 'Bazalı / Yataklı', 'Açılır Masa', 'Bukle / Kadife', 'Aynalı / Lüks'].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setFilterFeature(f)}
+                    className={cn('px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer', theme.borderClass)}
+                    style={filterFeature === f ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : { color: theme.textMuted }}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                <span style={{ color: theme.accentHex }}>Maksimum Genişlik</span>
+                <span>{filterMaxWidth >= 320 ? 'Tümü' : `≤ ${filterMaxWidth} cm`}</span>
+              </div>
+              <input
+                type="range"
+                min={180}
+                max={320}
+                step={10}
+                value={filterMaxWidth}
+                onChange={(e) => setFilterMaxWidth(Number(e.target.value))}
+                className="w-full cursor-pointer"
+                style={{ accentColor: theme.accentHex }}
+              />
+              <div className="flex justify-between text-[10px]" style={{ color: theme.textMuted }}>
+                <span>180 cm</span>
+                <span>240 cm</span>
+                <span>Tümü</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: theme.accentHex }}>Sıralama</div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'default' as const, label: 'Önerilen' },
+                  { id: 'price-asc' as const, label: 'Fiyat ↑' },
+                  { id: 'price-desc' as const, label: 'Fiyat ↓' },
+                  { id: 'rating' as const, label: 'En Yüksek Puan' },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSortBy(s.id)}
+                    className={cn('px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer', theme.borderClass)}
+                    style={sortBy === s.id ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : { color: theme.textMuted }}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* CARD ARCHITECTURE 1: AURA LUXE — Tall Full-Bleed Dark Editorial Poster Cards */}
         {theme.slug === 'aura-luxe' && (
@@ -1127,6 +1236,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
             <div className={cn('inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl border', theme.borderClass)} style={{ backgroundColor: theme.bgCard }}>
               {[
                 { id: '3d' as StudioTab, label: t.tab3D, icon: <Box size={14} /> },
+                { id: 'ai-room' as StudioTab, label: t.tabAIRoom, icon: <Camera size={14} /> },
                 { id: 'export' as StudioTab, label: t.tabExport, icon: <Globe size={14} /> },
               ].map((tab) => (
                 <button
@@ -1236,6 +1346,12 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
             </div>
           )}
 
+          {studioTab === 'ai-room' && (
+            <div className="-mx-4 sm:-mx-8 -my-8">
+              <AIRoomVisualizer brandName={theme.brandName} accentHex={theme.accentHex} isDark={theme.isDark} whatsappPhone={theme.whatsappPhone} />
+            </div>
+          )}
+
           {studioTab === 'export' && (
             <div className="-mx-4 sm:-mx-8 -my-8">
               <EuropeExportAndB2B brandName={theme.brandName} accentHex={theme.accentHex} isDark={theme.isDark} whatsappPhone={theme.whatsappPhone} />
@@ -1256,12 +1372,15 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                 </span>
                 <span className="text-sm font-semibold">{getProductName(showroomProduct)}</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => setShowroomMode('planner')} className={cn('px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer', theme.borderClass)} style={showroomMode === 'planner' ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : {}}>
                   🛋️ Odayı Düzenle
                 </button>
                 <button type="button" onClick={() => setShowroomMode('full3d')} className={cn('px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer', theme.borderClass)} style={showroomMode === 'full3d' ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : {}}>
                   📱 1:1 Hızlı AR
+                </button>
+                <button type="button" onClick={() => setShowroomMode('ai-room')} className={cn('px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer', theme.borderClass)} style={showroomMode === 'ai-room' ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : {}}>
+                  📸 Odanda Dene (AI)
                 </button>
                 <button type="button" onClick={() => setShowroomModalOpen(false)} className={cn('p-1.5 rounded-full border cursor-pointer', theme.borderClass)}>
                   <X size={16} />
@@ -1269,7 +1388,9 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-3 sm:p-4">
-              {showroomMode === 'full3d' ? (
+              {showroomMode === 'ai-room' ? (
+                <AIRoomVisualizer brandName={theme.brandName} accentHex={theme.accentHex} isDark={theme.isDark} whatsappPhone={theme.whatsappPhone} />
+              ) : showroomMode === 'full3d' ? (
                 <div className="h-full min-h-[420px] rounded-xl overflow-hidden relative" style={{ backgroundColor: theme.bgPage }}>
                   <model-viewer
                     src={showroomProduct.fullRoomModelUrl}
@@ -1430,12 +1551,33 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                   <span className="text-[11px] uppercase tracking-widest" style={{ color: theme.accentHex }}>{selectedProductModal.category}</span>
                   <h3 className={cn('text-2xl font-medium mt-1', theme.fontStyle === 'serif' && 'font-serif')}>{getProductName(selectedProductModal)}</h3>
                   <div className="flex items-baseline gap-3 mt-2">
-                    <span className="text-xl font-semibold" style={{ color: theme.isDark ? theme.accentHex : theme.textPrimary }}>{formatMoney(selectedProductModal.price)}</span>
+                    <span className="text-xl font-semibold" style={{ color: theme.isDark ? theme.accentHex : theme.textPrimary }}>
+                      {formatMoney(modalConfigPrice ?? selectedProductModal.price)}
+                    </span>
                     {selectedProductModal.oldPrice && <span className="text-sm line-through opacity-50">{formatMoney(selectedProductModal.oldPrice)}</span>}
                   </div>
                 </div>
 
                 <p className="text-xs leading-relaxed" style={{ color: theme.textMuted }}>{selectedProductModal.description}</p>
+
+                <ProductAdvancedTools
+                  productName={getProductName(selectedProductModal)}
+                  category={selectedProductModal.category}
+                  basePrice={selectedProductModal.price}
+                  dimensions={selectedProductModal.dimensions}
+                  brandName={theme.brandName}
+                  whatsappPhone={theme.whatsappPhone}
+                  isDark={theme.isDark}
+                  accentHex={theme.accentHex}
+                  accentTextHex={theme.accentTextHex}
+                  bgSurface={theme.bgSurface}
+                  borderClass={theme.borderClass}
+                  formatMoney={formatMoney}
+                  onConfigChange={(price, summary) => {
+                    setModalConfigPrice(price);
+                    setModalConfigSummary(summary);
+                  }}
+                />
 
                 <div>
                   <div className="text-xs font-medium mb-2">Renk: <span style={{ color: theme.accentHex }}>{modalColor}</span></div>
@@ -1486,14 +1628,14 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               </div>
 
               <div className="space-y-2.5">
-                <button type="button" onClick={() => { addToCart(selectedProductModal, modalColor); setSelectedProductModal(null); }} className="w-full py-3.5 rounded-full text-xs font-semibold cursor-pointer" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
-                  {t.addToCart}
+                <button type="button" onClick={() => { addToCart({ ...selectedProductModal, price: modalConfigPrice ?? selectedProductModal.price }, `${modalColor}${modalConfigSummary ? ` (${modalConfigSummary})` : ''}`); setSelectedProductModal(null); }} className="w-full py-3.5 rounded-full text-xs font-semibold cursor-pointer" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
+                  {t.addToCart} — {formatMoney(modalConfigPrice ?? selectedProductModal.price)}
                 </button>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button type="button" onClick={() => { const p = selectedProductModal; setSelectedProductModal(null); jumpToStudio('3d', p); }} className={cn('py-3 rounded-full border text-xs font-medium cursor-pointer', theme.borderClass)}>
                     3D Odada Gör
                   </button>
-                  <button type="button" onClick={() => openWhatsApp(selectedProductModal, modalColor)} className="py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
+                  <button type="button" onClick={() => openWhatsApp({ ...selectedProductModal, price: modalConfigPrice ?? selectedProductModal.price }, `${modalColor}${modalConfigSummary ? ` | ${modalConfigSummary}` : ''}`)} className="py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium cursor-pointer">
                     WhatsApp
                   </button>
                 </div>

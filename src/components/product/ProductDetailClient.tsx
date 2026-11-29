@@ -14,6 +14,7 @@ import Link from 'next/link'
 import StarRating from '../ui/StarRating'
 import ReviewSection from './ReviewSection'
 import ThreeDProductViewer from './ThreeDProductViewer'
+import ProductAdvancedTools from '../shared/ProductAdvancedTools'
 
 const ProductDetailClient = ({ product }: { product: any }) => {
   const [activeTab, setActiveTab] = useState<string | null>('desc')
@@ -26,16 +27,19 @@ const ProductDetailClient = ({ product }: { product: any }) => {
   const [viewMode, setViewMode] = useState<'image' | '3d'>('3d')
   const [selectedFabric, setSelectedFabric] = useState<string>('Kadife')
   const [selectedWood, setSelectedWood] = useState<string>('Doğal Meşe')
+  const [configuredModulePrice, setConfiguredModulePrice] = useState<number | null>(null)
+  const [configuredModuleSummary, setConfiguredModuleSummary] = useState<string>('')
 
+  const baseForCalc = configuredModulePrice ?? product.price;
   let fabricPrice = 0;
   if (selectedFabric === 'Hakiki Deri') {
-    fabricPrice = product.price * 0.15;
+    fabricPrice = baseForCalc * 0.15;
   }
   let woodPrice = 0;
   if (selectedWood === 'Ceviz') {
-    woodPrice = product.price * 0.05;
+    woodPrice = baseForCalc * 0.05;
   }
-  const totalPrice = product.price + fabricPrice + woodPrice;
+  const totalPrice = baseForCalc + fabricPrice + woodPrice;
   
   const handleColorChange = async (color: string) => {
     setSelectedColor(color);
@@ -394,6 +398,23 @@ const ProductDetailClient = ({ product }: { product: any }) => {
                     ))}
                 </div>
             </div>
+
+            {/* MODULAR CONFIGURATOR & DOOR SIZE CHECKER */}
+            <ProductAdvancedTools
+              productName={product.name}
+              category={product.category || 'Koltuk Takımı'}
+              basePrice={product.price}
+              dimensions={[{ piece: product.name, size: product.dimensions || '230 × 95 × 82 cm' }]}
+              brandName="Qiens Home"
+              whatsappPhone="905077567887"
+              isDark={false}
+              accentHex="#c5a059"
+              accentTextHex="#ffffff"
+              onConfigChange={(price, summary) => {
+                setConfiguredModulePrice(price);
+                setConfiguredModuleSummary(summary);
+              }}
+            />
 
             {/* ACTION */}
             <div className="space-y-6">

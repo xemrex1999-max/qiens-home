@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Camera, Upload, Sparkles, Sliders, Download, MessageCircle,
-  FlipHorizontal, RotateCcw, Sun, Move, Eye
+  FlipHorizontal, RotateCcw, Sun, Move, Eye, Wand2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -102,12 +102,101 @@ export default function AIRoomVisualizer({
   const [flipped, setFlipped] = useState<boolean>(false);
   const [compareSplit, setCompareSplit] = useState<number>(100); // 100 = full after, 50 = split
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
+  const [aiStyleAdvice, setAiStyleAdvice] = useState<{
+    toneLabel: string;
+    recommendedFabric: string;
+    recommendedAccent: string;
+    suggestedBrightness: number;
+    suggestedWarmth: number;
+    suggestedSetId: string;
+  }>({
+    toneLabel: 'Sıcak Gün Işığı • Meşe Parke',
+    recommendedFabric: 'Krem Bukle veya Vizon Kadife',
+    recommendedAccent: 'Traverten / Ceviz Orta Sehpa + Kemik Halı',
+    suggestedBrightness: 102,
+    suggestedWarmth: 8,
+    suggestedSetId: 'set-koltuk',
+  });
 
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const activeRoomBg = uploadedRoomUrl || selectedPreset.imageUrl;
+
+  // Real canvas pixel color & lighting analysis for AI Stylist advice
+  useEffect(() => {
+    let cancelled = false;
+    const analyzeRoom = () => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (cancelled) return;
+        try {
+          const c = document.createElement('canvas');
+          c.width = 48;
+          c.height = 32;
+          const ctx = c.getContext('2d');
+          if (!ctx) return;
+          ctx.drawImage(img, 0, 0, 48, 32);
+          const data = ctx.getImageData(0, 0, 48, 32).data;
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            rSum += data[i];
+            gSum += data[i + 1];
+            bSum += data[i + 2];
+            count++;
+          }
+          const r = rSum / count;
+          const g = gSum / count;
+          const b = bSum / count;
+          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+          const warmthScore = r - b;
+
+          if (luma > 155 && warmthScore > 12) {
+            setAiStyleAdvice({
+              toneLabel: 'Aydınlık & Sıcak Oda Tonu',
+              recommendedFabric: 'Krem Bukle veya Zümrüt Kadife (Kontrast)',
+              recommendedAccent: 'Doğal Meşe Sehpa + Dokulu Bej Halı',
+              suggestedBrightness: 106,
+              suggestedWarmth: 10,
+              suggestedSetId: 'set-koltuk',
+            });
+          } else if (luma > 140 && warmthScore <= 12) {
+            setAiStyleAdvice({
+              toneLabel: 'Modern Ferah & Soğuk/Gri Duvar Tonu',
+              recommendedFabric: 'Vizon Kadife veya Konyak Nubuk (Sıcaklık Katar)',
+              recommendedAccent: 'Ceviz Detaylı Masa + Kırık Beyaz Halı',
+              suggestedBrightness: 102,
+              suggestedWarmth: 4,
+              suggestedSetId: 'set-yemek',
+            });
+          } else {
+            setAiStyleAdvice({
+              toneLabel: 'Dingin & Koyu Atmosferli Oda',
+              recommendedFabric: 'Krem Bukle veya Taş Dokuma (Odayı Ferahlatır)',
+              recommendedAccent: 'Gold Metal Ayak + Açık Mermer Yüzey',
+              suggestedBrightness: 90,
+              suggestedWarmth: 6,
+              suggestedSetId: 'set-yatak',
+            });
+          }
+        } catch {
+          // Keep default advice if cross-origin canvas tainted
+        }
+      };
+      img.src = activeRoomBg;
+    };
+    analyzeRoom();
+    return () => { cancelled = true; };
+  }, [activeRoomBg]);
+
+  const applyAiStylistMatch = () => {
+    setBrightness(aiStyleAdvice.suggestedBrightness);
+    setWarmth(aiStyleAdvice.suggestedWarmth);
+    const matched = OVERLAY_SETS.find((s) => s.id === aiStyleAdvice.suggestedSetId);
+    if (matched) setSelectedSet(matched);
+  };
 
   const handleRoomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -240,7 +329,7 @@ export default function AIRoomVisualizer({
   };
 
   const sendVisualWhatsApp = () => {
-    const msg = `Merhaba ${brandName},\n"Odanın Fotoğrafında Gör" AI stüdyosunda ${selectedSet.name} (${selectedSet.priceText}) takımını odamda denedim.\nKumaş/ölçü seçenekleri ve teslimat bilgisi alabilir miyim?`;
+    const msg = `Merhaba ${brandName},\n"Odanın Fotoğrafında Gör" AI stüdyosunda ${selectedSet.name} (${selectedSet.priceText}) takımını odamda denedim.\nKumaş, modül ve ölçü seçenekleri hakkında bilgi alabilir miyim?`;
     window.open(`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
@@ -494,6 +583,34 @@ export default function AIRoomVisualizer({
                   <FlipHorizontal size={13} /> Yönü Çevir (Ayna)
                 </button>
               </div>
+            </div>
+
+            {/* AI Stylist Room Harmony Box */}
+            <div className={cn('rounded-2xl border p-4 space-y-2', surfaceCls)}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5" style={{ color: accentHex }}>
+                  <Wand2 size={12} /> AI STİLİST ODA ANALİZİ
+                </div>
+                <span className={cn('text-[10px] font-bold', mutedCls)}>{aiStyleAdvice.toneLabel}</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-xl p-2.5 border border-white/10 bg-black/10">
+                  <div className={cn('text-[9px] uppercase font-bold', mutedCls)}>Önerilen Kumaş</div>
+                  <div className="font-bold mt-0.5">{aiStyleAdvice.recommendedFabric}</div>
+                </div>
+                <div className="rounded-xl p-2.5 border border-white/10 bg-black/10">
+                  <div className={cn('text-[9px] uppercase font-bold', mutedCls)}>Kombini Tamamla</div>
+                  <div className="font-bold mt-0.5">{aiStyleAdvice.recommendedAccent}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={applyAiStylistMatch}
+                className="w-full py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-black cursor-pointer transition-opacity hover:opacity-90"
+                style={{ backgroundColor: accentHex }}
+              >
+                ✨ Önerilen Işık &amp; Kombini Uygula
+              </button>
             </div>
 
             {/* Export & WhatsApp Actions */}

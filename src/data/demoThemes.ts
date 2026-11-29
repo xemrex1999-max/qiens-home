@@ -82,6 +82,7 @@ export interface DemoThemeConfig {
   borderClass: string;
   heroLayout: 'fullbleed' | 'split' | 'editorial' | 'royal' | 'modern';
   fontStyle: 'serif' | 'sans';
+  showroomPlacement: 'inline' | 'modal';
 }
 
 export const SHARED_DEMO_PRODUCTS: DemoProduct[] = [
@@ -298,6 +299,7 @@ export const DEMO_THEMES: Record<string, DemoThemeConfig> = {
     borderClass: 'border-white/10',
     heroLayout: 'fullbleed',
     fontStyle: 'serif',
+    showroomPlacement: 'inline',
   },
   'nordika': {
     slug: 'nordika',
@@ -323,6 +325,7 @@ export const DEMO_THEMES: Record<string, DemoThemeConfig> = {
     borderClass: 'border-stone-200',
     heroLayout: 'split',
     fontStyle: 'sans',
+    showroomPlacement: 'modal',
   },
   'velvet-co': {
     slug: 'velvet-co',
@@ -348,6 +351,7 @@ export const DEMO_THEMES: Record<string, DemoThemeConfig> = {
     borderClass: 'border-emerald-900/50',
     heroLayout: 'editorial',
     fontStyle: 'serif',
+    showroomPlacement: 'modal',
   },
   'sarayli': {
     slug: 'sarayli',
@@ -373,6 +377,7 @@ export const DEMO_THEMES: Record<string, DemoThemeConfig> = {
     borderClass: 'border-stone-200/90',
     heroLayout: 'royal',
     fontStyle: 'serif',
+    showroomPlacement: 'inline',
   },
   'modaline': {
     slug: 'modaline',
@@ -398,6 +403,7 @@ export const DEMO_THEMES: Record<string, DemoThemeConfig> = {
     borderClass: 'border-stone-200',
     heroLayout: 'modern',
     fontStyle: 'sans',
+    showroomPlacement: 'inline',
   },
 };
 

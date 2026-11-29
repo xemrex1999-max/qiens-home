@@ -151,6 +151,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
   const [modalColor, setModalColor] = useState<string>('Doğal Meşe');
 
   const [studioTab, setStudioTab] = useState<StudioTab>('3d');
+  const [showroomModalOpen, setShowroomModalOpen] = useState<boolean>(false);
   const [showroomProduct, setShowroomProduct] = useState<DemoProduct>(orderedProducts[0]);
   const [showroomMode, setShowroomMode] = useState<'full3d' | 'planner'>('planner');
   const [showroomColor, setShowroomColor] = useState<string>(orderedProducts[0]?.colors[0]?.name || 'Krem Boucle');
@@ -264,6 +265,10 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
     if (p) {
       setShowroomProduct(p);
       setShowroomColor(p.colors[0].name);
+    }
+    if (tab === '3d' && theme.showroomPlacement === 'modal') {
+      setShowroomModalOpen(true);
+      return;
     }
     setStudioTab(tab);
     document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
@@ -1078,8 +1083,36 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* ===================================================================== */}
-      {/* 5. SINGLE CALM TABBED STUDIO                                          */}
+      {/* 5. STUDIO SECTION (Inline on Luxury/Flashy/Modern, Hidden Modal on Minimalist/Editorial) */}
       {/* ===================================================================== */}
+      {theme.showroomPlacement === 'modal' ? (
+        <section id="studio" className={cn('border-t py-12 sm:py-16', theme.borderClass)} style={{ backgroundColor: theme.bgSurface }}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
+            <div className={cn('rounded-2xl border p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6', theme.borderClass)} style={{ backgroundColor: theme.bgCard }}>
+              <div className="space-y-1.5 max-w-xl">
+                <p className="text-[11px] uppercase tracking-[0.22em]" style={{ color: theme.accentHex }}>Sade Vitrin • İsteğe Bağlı 3D &amp; AR</p>
+                <h2 className={cn('text-xl sm:text-2xl font-medium tracking-tight', theme.fontStyle === 'serif' && 'font-serif')}>
+                  Ürünü Evinizin Zemininde 1:1 Canlı Görün
+                </h2>
+                <p className="text-xs sm:text-sm leading-relaxed" style={{ color: theme.textMuted }}>
+                  Ana sayfa sadeliğini bozmadan, dilediğiniz ürünün içinden veya buradan tek tıkla 3D Oda Planlayıcı ve gerçek 1:1 Apple/Google AR penceresini açabilirsiniz.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowroomModalOpen(true)}
+                className="px-6 py-3.5 rounded-full text-xs font-semibold flex items-center gap-2 cursor-pointer flex-shrink-0 shadow-md transition-transform hover:scale-[1.02]"
+                style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+              >
+                <Box size={15} /> 3D Showroom &amp; AR Penceresini Aç
+              </button>
+            </div>
+            <div className="-mx-4 sm:-mx-8">
+              <EuropeExportAndB2B brandName={theme.brandName} accentHex={theme.accentHex} isDark={theme.isDark} whatsappPhone={theme.whatsappPhone} />
+            </div>
+          </div>
+        </section>
+      ) : (
       <section id="studio" className={cn('border-t py-14 sm:py-20', theme.borderClass)} style={{ backgroundColor: theme.bgSurface }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -1144,12 +1177,15 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                       camera-controls
                       auto-rotate
                       ar
-                      ar-modes="webxr scene-viewer quick-look"
+                      ar-modes="scene-viewer quick-look webxr"
                       ar-scale="auto"
                       ar-placement="floor"
-                      shadow-intensity="1"
-                      exposure="1"
-                      style={{ width: '100%', height: '100%', backgroundColor: 'transparent' } as any}
+                      touch-action="none"
+                      bounds="tight"
+                      shadow-intensity="1.5"
+                      shadow-softness="0.9"
+                      exposure="1.05"
+                      style={{ width: '100%', height: '100%', backgroundColor: 'transparent', touchAction: 'none' } as any}
                     />
                     <button type="button" onClick={() => setShowroomMode('planner')} className="absolute bottom-4 right-4 px-4 py-2.5 rounded-full text-xs font-medium shadow-md cursor-pointer flex items-center gap-1.5" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
                       <Layers size={14} /> Odada Yerleştir &amp; Özel Ölçü
@@ -1207,6 +1243,73 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
           )}
         </div>
       </section>
+      )}
+
+      {/* LIMON-STYLE ON-DEMAND 3D & 1:1 AR MODAL (For Minimalist / Editorial Themes) */}
+      {showroomModalOpen && (
+        <div className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-5" style={{ touchAction: 'none' }}>
+          <div className={cn('w-full max-w-5xl h-[90dvh] rounded-2xl border overflow-hidden flex flex-col shadow-2xl', theme.borderClass)} style={{ backgroundColor: theme.bgCard, color: theme.textPrimary }}>
+            <div className={cn('px-4 py-3 border-b flex flex-wrap items-center justify-between gap-3', theme.borderClass)}>
+              <div className="flex items-center gap-2.5">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
+                  Canlı 3D &amp; 1:1 AR
+                </span>
+                <span className="text-sm font-semibold">{getProductName(showroomProduct)}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setShowroomMode('planner')} className={cn('px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer', theme.borderClass)} style={showroomMode === 'planner' ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : {}}>
+                  🛋️ Odayı Düzenle
+                </button>
+                <button type="button" onClick={() => setShowroomMode('full3d')} className={cn('px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer', theme.borderClass)} style={showroomMode === 'full3d' ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex } : {}}>
+                  📱 1:1 Hızlı AR
+                </button>
+                <button type="button" onClick={() => setShowroomModalOpen(false)} className={cn('p-1.5 rounded-full border cursor-pointer', theme.borderClass)}>
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+              {showroomMode === 'full3d' ? (
+                <div className="h-full min-h-[420px] rounded-xl overflow-hidden relative" style={{ backgroundColor: theme.bgPage }}>
+                  <model-viewer
+                    src={showroomProduct.fullRoomModelUrl}
+                    alt={showroomProduct.name}
+                    camera-controls
+                    auto-rotate
+                    ar
+                    ar-modes="scene-viewer quick-look webxr"
+                    ar-scale="auto"
+                    ar-placement="floor"
+                    touch-action="none"
+                    bounds="tight"
+                    shadow-intensity="1.5"
+                    shadow-softness="0.9"
+                    exposure="1.05"
+                    style={{ width: '100%', height: '100%', minHeight: '420px', touchAction: 'none' } as any}
+                  />
+                </div>
+              ) : (
+                <ShowroomRoomPlanner
+                  selectedProduct={{ ...showroomProduct, threeDModelUrl: showroomProduct.fullRoomModelUrl }}
+                  selectedColor={showroomColor}
+                  onChangeColor={(c) => setShowroomColor(c)}
+                  onInspect3D={() => setShowroomMode('full3d')}
+                  brandName={theme.brandName}
+                  studioTheme={{
+                    bgPage: theme.bgPage,
+                    bgCard: theme.bgCard,
+                    textPrimary: theme.textPrimary,
+                    textMuted: theme.textMuted,
+                    accentHex: theme.accentHex,
+                    borderHex: theme.isDark ? '#2B2D36' : '#E2DBD0',
+                    sceneBgHex: parseInt(theme.bgPage.replace('#', ''), 16) || 0xf2ede4,
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ===================================================================== */}
       {/* 6. FIVE DISTINCT FOOTERS                                              */}

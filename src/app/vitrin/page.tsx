@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 };
 
 const THEME_TAGS: Record<string, string> = {
-  'aura-luxe': 'Koyu VIP Banner • En Üstte 3D Showroom • Geniş 2’li Lüks Kart',
-  'nordika': '3’lü İskandinav Bento Banner • 4 Sütunlu Minimalist Kart • Ortada 3D Stüdyo',
-  'velvet-co': 'Kemerli Dergi Hero • Yatay Detaylı Mimari Kart • Zümrüt 3D Atölye',
-  'sarayli': 'Düğün Paketi Kategori Vitrini • Taksitli Çift Çerçeveli Kart • 3D Düğün Planlayıcı',
-  'modaline': 'Hero İçinde Canlı 3D Model • Instagram Cam Kartlar • Sıcak Bohem Tasarım',
+  'aura-luxe': 'Ultra Lüks Koyu VIP • Ana Sayfada Canlı 3D & 1:1 AR • Geniş 2’li Kart',
+  'nordika': 'Sade İskandinav Minimal • Ana Sayfa Tertemiz (3D/AR Ürün İçinde Modal)',
+  'velvet-co': 'Mimari Butik Zümrüt • Editoryal Dergi (3D/AR Menü & Ürün Modalında)',
+  'sarayli': 'Gösterişli Klasik & Düğün Paketi • Ana Sayfada Canlı 3D & 1:1 AR',
+  'modaline': 'Modern Bohem • Ana Sayfada Canlı 3D & 1:1 AR • Sıcak Toprak Tonları',
 };
 
 export default function VitrinPage() {

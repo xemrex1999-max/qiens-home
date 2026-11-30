@@ -342,14 +342,16 @@
     { name: 'Gece Mavisi', hex: '#253D5E' }
   ];
 
+  var IS_BONBON_PAGE = (location.pathname || '').toLowerCase().indexOf('bonbon') !== -1 || ((document.title || '').toLowerCase().indexOf('bonbon') !== -1);
+
   var PIECES = [
-    { id: 'sofa3', label: "3'lü Koltuk", url: BASE + '/models/limoon-3lu-koltuk.glb', x: 0, z: -1.05, rot: 0 },
+    { id: 'sofa3', label: IS_BONBON_PAGE ? "Bonbon 3'lü Koltuk" : "3'lü Koltuk", url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-3lu-koltuk.glb?v=20261201' : '/models/limoon-3lu-koltuk.glb'), x: 0, z: -1.05, rot: 0 },
     { id: 'sofa2', label: "2'li Koltuk", url: BASE + '/models/limoon-2li-koltuk.glb', x: -1.55, z: 0.35, rot: 90 },
     { id: 'chair', label: 'Tekli Berjer', url: BASE + '/models/limoon-berjer.glb', x: 1.45, z: 0.35, rot: -105 },
     { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
   ];
 
-  var FULL_SET_URL = BASE + '/models/limoon-koltuk-tam-takim.glb';
+  var FULL_SET_URL = IS_BONBON_PAGE ? (BASE + '/models/bonbon-3lu-koltuk.glb?v=20261201') : (BASE + '/models/limoon-koltuk-tam-takim.glb');
 
   // Ensure model-viewer script is loaded once
   if (!document.querySelector('script[src*="model-viewer"]')) {

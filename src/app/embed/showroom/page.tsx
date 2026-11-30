@@ -295,7 +295,7 @@ export default function EmbedShowroomPage() {
                 camera-controls
                 auto-rotate
                 ar
-                ar-modes="webxr scene-viewer quick-look"
+                ar-modes="scene-viewer quick-look"
                 ar-scale="auto"
                 ar-placement="floor"
                 shadow-intensity="1.1"

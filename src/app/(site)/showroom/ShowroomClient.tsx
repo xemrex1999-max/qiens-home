@@ -660,7 +660,7 @@ export default function ShowroomClient({ initialProducts, localIp = 'localhost' 
                 camera-controls
                 auto-rotate={autoRotate ? true : undefined}
                 ar
-                ar-modes="webxr scene-viewer quick-look"
+                ar-modes="scene-viewer quick-look"
                 ar-scale="auto"
                 ar-placement="floor"
                 interaction-prompt="auto"
@@ -790,7 +790,7 @@ export default function ShowroomClient({ initialProducts, localIp = 'localhost' 
                   camera-controls
                   auto-rotate={autoRotate ? true : undefined}
                   ar
-                  ar-modes="webxr scene-viewer quick-look"
+                  ar-modes="scene-viewer quick-look"
                   interaction-prompt="auto"
                   touch-action="none"
                   className="w-full h-full outline-none cursor-grab active:cursor-grabbing"

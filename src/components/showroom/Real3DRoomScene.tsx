@@ -1824,7 +1824,7 @@ export default function Real3DRoomScene({
           src={arExportBlobUrl}
           alt="3D Mobilya AR"
           ar
-          ar-modes="webxr scene-viewer quick-look"
+          ar-modes="scene-viewer quick-look"
           ar-scale="auto"
           ar-placement="floor"
           camera-controls

@@ -162,7 +162,7 @@ const Product3DView: React.FC<Product3DViewProps> = ({
         auto-rotate
         shadow-intensity="1"
         ar
-        ar-modes="webxr scene-viewer quick-look"
+        ar-modes="scene-viewer quick-look"
         interaction-prompt="auto"
         touch-action="none"
         className="w-full h-[350px] md:h-[500px] outline-none cursor-grab active:cursor-grabbing"

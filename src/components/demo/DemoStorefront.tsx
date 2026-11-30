@@ -680,7 +680,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               camera-controls
               auto-rotate
               ar
-              ar-modes="webxr scene-viewer quick-look"
+              ar-modes="scene-viewer quick-look"
               shadow-intensity="1"
               exposure="1"
               style={{ width: '100%', height: '100%', backgroundColor: 'transparent' } as any}
@@ -1287,7 +1287,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                       camera-controls
                       auto-rotate
                       ar
-                      ar-modes="scene-viewer quick-look webxr"
+                      ar-modes="scene-viewer quick-look"
                       ar-scale="auto"
                       ar-placement="floor"
                       touch-action="none"
@@ -1398,7 +1398,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                     camera-controls
                     auto-rotate
                     ar
-                    ar-modes="scene-viewer quick-look webxr"
+                    ar-modes="scene-viewer quick-look"
                     ar-scale="auto"
                     ar-placement="floor"
                     touch-action="none"

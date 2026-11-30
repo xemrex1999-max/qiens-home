@@ -121,7 +121,7 @@ export default function ARClient({ product }: ARClientProps) {
           ref={viewerRef}
           src={product.threeDModelUrl}
           ar
-          ar-modes="webxr scene-viewer quick-look"
+          ar-modes="scene-viewer quick-look"
           camera-controls
           auto-rotate
           interaction-prompt="auto"

@@ -185,7 +185,7 @@ const ThreeDProductViewer: React.FC<ThreeDProductViewerProps> = ({
         camera-controls
         auto-rotate
         ar
-        ar-modes="webxr scene-viewer quick-look"
+        ar-modes="scene-viewer quick-look"
         shadow-intensity="1.5"
         shadow-softness="1"
         interaction-prompt="auto"

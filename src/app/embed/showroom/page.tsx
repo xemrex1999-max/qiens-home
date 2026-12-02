@@ -296,7 +296,7 @@ export default function EmbedShowroomPage() {
                 auto-rotate
                 ar
                 ar-modes="scene-viewer quick-look"
-                ar-scale="auto"
+                ar-scale="fixed"
                 ar-placement="floor"
                 shadow-intensity="1.1"
                 exposure="1"

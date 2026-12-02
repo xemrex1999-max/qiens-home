@@ -122,6 +122,7 @@ export default function ARClient({ product }: ARClientProps) {
           src={product.threeDModelUrl}
           ar
           ar-modes="scene-viewer quick-look"
+          ar-scale="fixed"
           camera-controls
           auto-rotate
           interaction-prompt="auto"

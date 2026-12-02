@@ -661,7 +661,7 @@ export default function ShowroomClient({ initialProducts, localIp = 'localhost' 
                 auto-rotate={autoRotate ? true : undefined}
                 ar
                 ar-modes="scene-viewer quick-look"
-                ar-scale="auto"
+                ar-scale="fixed"
                 ar-placement="floor"
                 interaction-prompt="auto"
                 touch-action="none"
@@ -791,6 +791,7 @@ export default function ShowroomClient({ initialProducts, localIp = 'localhost' 
                   auto-rotate={autoRotate ? true : undefined}
                   ar
                   ar-modes="scene-viewer quick-look"
+                  ar-scale="fixed"
                   interaction-prompt="auto"
                   touch-action="none"
                   className="w-full h-full outline-none cursor-grab active:cursor-grabbing"

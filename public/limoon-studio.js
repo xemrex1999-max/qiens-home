@@ -397,7 +397,7 @@
           '</div>' +
         '</div>' +
         '<div id="lm2-mv-host">' +
-          '<model-viewer id="lm2-mv" src="" ar ar-modes="scene-viewer quick-look" ar-scale="auto" ar-placement="floor" camera-controls touch-action="none" tone-mapping="neutral" exposure="1.05" shadow-intensity="1.25" shadow-softness="0.85" environment-image="neutral" bounds="tight" style="width:100%;height:100%;outline:none;touch-action:none;">' +
+          '<model-viewer id="lm2-mv" src="" ar ar-modes="scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls touch-action="none" tone-mapping="neutral" exposure="1.05" shadow-intensity="1.25" shadow-softness="0.85" environment-image="neutral" bounds="tight" style="width:100%;height:100%;outline:none;touch-action:none;">' +
             '<button slot="ar-button" style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#1C1917;color:#FFF;border:1.5px solid #D4A017;border-radius:999px;padding:12px 24px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.3);">📱 Gerçek Ölçüyle Odama Koy (AR)</button>' +
           '</model-viewer>' +
         '</div>' +

@@ -1825,7 +1825,7 @@ export default function Real3DRoomScene({
           alt="3D Mobilya AR"
           ar
           ar-modes="scene-viewer quick-look"
-          ar-scale="auto"
+          ar-scale="fixed"
           ar-placement="floor"
           camera-controls
         />

@@ -681,6 +681,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               auto-rotate
               ar
               ar-modes="scene-viewer quick-look"
+              ar-scale="fixed"
               shadow-intensity="1"
               exposure="1"
               style={{ width: '100%', height: '100%', backgroundColor: 'transparent' } as any}
@@ -1288,7 +1289,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                       auto-rotate
                       ar
                       ar-modes="scene-viewer quick-look"
-                      ar-scale="auto"
+                      ar-scale="fixed"
                       ar-placement="floor"
                       touch-action="none"
                       bounds="tight"
@@ -1399,7 +1400,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                     auto-rotate
                     ar
                     ar-modes="scene-viewer quick-look"
-                    ar-scale="auto"
+                    ar-scale="fixed"
                     ar-placement="floor"
                     touch-action="none"
                     bounds="tight"

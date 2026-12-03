@@ -346,31 +346,25 @@
   var _title = (document.title || '').toLowerCase();
   var _has = function (k) { return _path.indexOf(k) !== -1 || _title.indexOf(k) !== -1; };
   var IS_BONBON_PAGE = _has('bonbon');
-  var IS_PRADA_YEMEK_PAGE = _has('prada') && _has('yemek');
-  var IS_INCI_YEMEK_PAGE = (_has('inci') || _has('İnci'.toLowerCase())) && _has('yemek');
-  var IS_ISTANBUL_YEMEK_PAGE = (_has('istanbul') || _has('İst'.toLowerCase())) && _has('yemek');
-  var IS_OSLO_YEMEK_PAGE = _has('oslo') && _has('yemek');
-  var IS_EFES_YEMEK_PAGE = _has('efes') && _has('yemek');
-  var IS_SINGLE_TABLE_PAGE = IS_INCI_YEMEK_PAGE || IS_ISTANBUL_YEMEK_PAGE || IS_OSLO_YEMEK_PAGE || IS_EFES_YEMEK_PAGE;
-
-  var SINGLE_TABLE_INFO = IS_INCI_YEMEK_PAGE
-    ? { id: 'imasa', label: 'İnci Yemek Masası', url: BASE + '/models/inci-masa.glb?v=20261203v2' }
-    : IS_ISTANBUL_YEMEK_PAGE
-    ? { id: 'istmasa', label: 'İstanbul Yemek Masası', url: BASE + '/models/istanbul-masa.glb?v=20261203v2' }
-    : IS_OSLO_YEMEK_PAGE
-    ? { id: 'omasa', label: 'Oslo Yemek Masası', url: BASE + '/models/oslo-masa.glb?v=20261203v2' }
-    : IS_EFES_YEMEK_PAGE
-    ? { id: 'emasa', label: 'Efes Yemek Masası', url: BASE + '/models/efes-masa.glb?v=20261203v2' }
+  var DINING_SET = (_has('prada') && _has('yemek'))
+    ? { key: 'prada', label: 'Prada', masa: '/models/prada-masa.glb?v=20261204', sandalye: '/models/prada-sandalye.glb?v=20261204', cz: 0.68 }
+    : ((_has('inci') || _has('İnci'.toLowerCase())) && _has('yemek'))
+    ? { key: 'inci', label: 'İnci', masa: '/models/inci-masa.glb?v=20261204', sandalye: '/models/inci-sandalye.glb?v=20261204', cz: 0.72 }
+    : ((_has('istanbul') || _has('İst'.toLowerCase())) && _has('yemek'))
+    ? { key: 'istanbul', label: 'İstanbul', masa: '/models/istanbul-masa.glb?v=20261204', sandalye: '/models/istanbul-sandalye.glb?v=20261204', cz: 0.70 }
+    : (_has('oslo') && _has('yemek'))
+    ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261204', cz: 0.70 }
+    : (_has('efes') && _has('yemek'))
+    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261204', sandalye: '/models/efes-sandalye.glb?v=20261204', cz: 0.72 }
     : null;
+  var IS_DINING_SET_PAGE = !!DINING_SET;
 
-  var PIECES = IS_PRADA_YEMEK_PAGE ? [
-    { id: 'pmasa', label: 'Prada Yemek Masası', url: BASE + '/models/prada-masa.glb?v=20261203v2', x: 0, z: 0, rot: 0 },
-    { id: 'ps1', label: 'Prada Sandalye 1', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: -0.44, z: -0.68, rot: 0 },
-    { id: 'ps2', label: 'Prada Sandalye 2', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: 0.44, z: -0.68, rot: 0 },
-    { id: 'ps3', label: 'Prada Sandalye 3', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: -0.44, z: 0.68, rot: 180 },
-    { id: 'ps4', label: 'Prada Sandalye 4', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: 0.44, z: 0.68, rot: 180 }
-  ] : IS_SINGLE_TABLE_PAGE ? [
-    { id: SINGLE_TABLE_INFO.id, label: SINGLE_TABLE_INFO.label, url: SINGLE_TABLE_INFO.url, x: 0, z: 0, rot: 0 }
+  var PIECES = IS_DINING_SET_PAGE ? [
+    { id: 'dmasa', label: DINING_SET.label + ' Yemek Masası', url: BASE + DINING_SET.masa, x: 0, z: 0, rot: 0 },
+    { id: 'ds1', label: DINING_SET.label + ' Sandalye 1', url: BASE + DINING_SET.sandalye, x: -0.48, z: -DINING_SET.cz, rot: 0 },
+    { id: 'ds2', label: DINING_SET.label + ' Sandalye 2', url: BASE + DINING_SET.sandalye, x: 0.48, z: -DINING_SET.cz, rot: 0 },
+    { id: 'ds3', label: DINING_SET.label + ' Sandalye 3', url: BASE + DINING_SET.sandalye, x: -0.48, z: DINING_SET.cz, rot: 180 },
+    { id: 'ds4', label: DINING_SET.label + ' Sandalye 4', url: BASE + DINING_SET.sandalye, x: 0.48, z: DINING_SET.cz, rot: 180 }
   ] : [
     { id: 'sofa3', label: IS_BONBON_PAGE ? "Bonbon 3'lü Koltuk" : "3'lü Koltuk", url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-3lu-koltuk.glb?v=20261201' : '/models/limoon-3lu-koltuk.glb'), x: 0, z: -1.05, rot: 0 },
     { id: 'sofa2', label: "2'li Koltuk", url: BASE + '/models/limoon-2li-koltuk.glb', x: -1.55, z: 0.35, rot: 90 },
@@ -378,10 +372,8 @@
     { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
   ];
 
-  var FULL_SET_URL = IS_PRADA_YEMEK_PAGE
-    ? (BASE + '/models/prada-masa.glb?v=20261203v2')
-    : IS_SINGLE_TABLE_PAGE
-    ? SINGLE_TABLE_INFO.url
+  var FULL_SET_URL = IS_DINING_SET_PAGE
+    ? (BASE + DINING_SET.masa)
     : (IS_BONBON_PAGE ? (BASE + '/models/bonbon-berjer.glb?v=20261203v2') : (BASE + '/models/limoon-koltuk-tam-takim.glb'));
 
   // Ensure model-viewer script is loaded once
@@ -535,14 +527,14 @@
   var hwIn = document.getElementById('lm2-hw'); if (hwIn) hwIn.oninput = updateLmDoor;
 
   var activeTab = 'room';
-  var selectedPieceId = IS_PRADA_YEMEK_PAGE ? 'pmasa' : (IS_SINGLE_TABLE_PAGE ? SINGLE_TABLE_INFO.id : 'sofa3');
+  var selectedPieceId = IS_DINING_SET_PAGE ? 'dmasa' : 'sofa3';
   var activeColorHex = COLORS[0].hex;
   var savedScrollY = 0;
 
   // Populate Piece Bar
   function renderPieceBar() {
     pieceBar.innerHTML = '';
-    if (activeTab === 'ar' && !IS_PRADA_YEMEK_PAGE && !IS_SINGLE_TABLE_PAGE) {
+    if (activeTab === 'ar' && !IS_DINING_SET_PAGE) {
       var allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'lm2-pill' + (selectedPieceId === 'all' ? ' act' : '');
@@ -550,12 +542,12 @@
       allBtn.onclick = function () { selectedPieceId = 'all'; mvEl.setAttribute('src', FULL_SET_URL); renderPieceBar(); };
       pieceBar.appendChild(allBtn);
     }
-    var visiblePieces = (activeTab === 'ar' && IS_PRADA_YEMEK_PAGE) ? PIECES.slice(0, 2) : PIECES;
+    var visiblePieces = (activeTab === 'ar' && IS_DINING_SET_PAGE) ? PIECES.slice(0, 2) : PIECES;
     visiblePieces.forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lm2-pill' + (selectedPieceId === p.id ? ' act' : '');
-      b.textContent = (activeTab === 'ar' && IS_PRADA_YEMEK_PAGE && p.id === 'ps1') ? 'Prada Sandalye' : p.label;
+      b.textContent = (activeTab === 'ar' && IS_DINING_SET_PAGE && p.id === 'ds1') ? (DINING_SET.label + ' Sandalye') : p.label;
       b.onclick = function () {
         selectedPieceId = p.id;
         renderPieceBar();

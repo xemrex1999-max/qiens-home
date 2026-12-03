@@ -342,25 +342,47 @@
     { name: 'Gece Mavisi', hex: '#253D5E' }
   ];
 
-  var IS_BONBON_PAGE = (location.pathname || '').toLowerCase().indexOf('bonbon') !== -1 || ((document.title || '').toLowerCase().indexOf('bonbon') !== -1);
-  var IS_PRADA_YEMEK_PAGE = ((location.pathname || '').toLowerCase().indexOf('prada') !== -1 && (location.pathname || '').toLowerCase().indexOf('yemek') !== -1) || ((document.title || '').toLowerCase().indexOf('prada') !== -1 && (document.title || '').toLowerCase().indexOf('yemek') !== -1);
+  var _path = (location.pathname || '').toLowerCase();
+  var _title = (document.title || '').toLowerCase();
+  var _has = function (k) { return _path.indexOf(k) !== -1 || _title.indexOf(k) !== -1; };
+  var IS_BONBON_PAGE = _has('bonbon');
+  var IS_PRADA_YEMEK_PAGE = _has('prada') && _has('yemek');
+  var IS_INCI_YEMEK_PAGE = (_has('inci') || _has('İnci'.toLowerCase())) && _has('yemek');
+  var IS_ISTANBUL_YEMEK_PAGE = (_has('istanbul') || _has('İst'.toLowerCase())) && _has('yemek');
+  var IS_OSLO_YEMEK_PAGE = _has('oslo') && _has('yemek');
+  var IS_EFES_YEMEK_PAGE = _has('efes') && _has('yemek');
+  var IS_SINGLE_TABLE_PAGE = IS_INCI_YEMEK_PAGE || IS_ISTANBUL_YEMEK_PAGE || IS_OSLO_YEMEK_PAGE || IS_EFES_YEMEK_PAGE;
+
+  var SINGLE_TABLE_INFO = IS_INCI_YEMEK_PAGE
+    ? { id: 'imasa', label: 'İnci Yemek Masası', url: BASE + '/models/inci-masa.glb?v=20261203v2' }
+    : IS_ISTANBUL_YEMEK_PAGE
+    ? { id: 'istmasa', label: 'İstanbul Yemek Masası', url: BASE + '/models/istanbul-masa.glb?v=20261203v2' }
+    : IS_OSLO_YEMEK_PAGE
+    ? { id: 'omasa', label: 'Oslo Yemek Masası', url: BASE + '/models/oslo-masa.glb?v=20261203v2' }
+    : IS_EFES_YEMEK_PAGE
+    ? { id: 'emasa', label: 'Efes Yemek Masası', url: BASE + '/models/efes-masa.glb?v=20261203v2' }
+    : null;
 
   var PIECES = IS_PRADA_YEMEK_PAGE ? [
-    { id: 'pmasa', label: 'Prada Yemek Masası', url: BASE + '/models/prada-masa.glb?v=20261203', x: 0, z: 0, rot: 0 },
-    { id: 'ps1', label: 'Prada Sandalye 1', url: BASE + '/models/prada-sandalye.glb?v=20261203', x: -0.44, z: -0.68, rot: 0 },
-    { id: 'ps2', label: 'Prada Sandalye 2', url: BASE + '/models/prada-sandalye.glb?v=20261203', x: 0.44, z: -0.68, rot: 0 },
-    { id: 'ps3', label: 'Prada Sandalye 3', url: BASE + '/models/prada-sandalye.glb?v=20261203', x: -0.44, z: 0.68, rot: 180 },
-    { id: 'ps4', label: 'Prada Sandalye 4', url: BASE + '/models/prada-sandalye.glb?v=20261203', x: 0.44, z: 0.68, rot: 180 }
+    { id: 'pmasa', label: 'Prada Yemek Masası', url: BASE + '/models/prada-masa.glb?v=20261203v2', x: 0, z: 0, rot: 0 },
+    { id: 'ps1', label: 'Prada Sandalye 1', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: -0.44, z: -0.68, rot: 0 },
+    { id: 'ps2', label: 'Prada Sandalye 2', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: 0.44, z: -0.68, rot: 0 },
+    { id: 'ps3', label: 'Prada Sandalye 3', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: -0.44, z: 0.68, rot: 180 },
+    { id: 'ps4', label: 'Prada Sandalye 4', url: BASE + '/models/prada-sandalye.glb?v=20261203v2', x: 0.44, z: 0.68, rot: 180 }
+  ] : IS_SINGLE_TABLE_PAGE ? [
+    { id: SINGLE_TABLE_INFO.id, label: SINGLE_TABLE_INFO.label, url: SINGLE_TABLE_INFO.url, x: 0, z: 0, rot: 0 }
   ] : [
     { id: 'sofa3', label: IS_BONBON_PAGE ? "Bonbon 3'lü Koltuk" : "3'lü Koltuk", url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-3lu-koltuk.glb?v=20261201' : '/models/limoon-3lu-koltuk.glb'), x: 0, z: -1.05, rot: 0 },
     { id: 'sofa2', label: "2'li Koltuk", url: BASE + '/models/limoon-2li-koltuk.glb', x: -1.55, z: 0.35, rot: 90 },
-    { id: 'chair', label: IS_BONBON_PAGE ? 'Bonbon Berjer' : 'Tekli Berjer', url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-berjer.glb?v=20261202v2' : '/models/limoon-berjer.glb'), x: 1.45, z: 0.35, rot: -105 },
+    { id: 'chair', label: IS_BONBON_PAGE ? 'Bonbon Berjer' : 'Tekli Berjer', url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-berjer.glb?v=20261203v2' : '/models/limoon-berjer.glb'), x: 1.45, z: 0.35, rot: -105 },
     { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
   ];
 
   var FULL_SET_URL = IS_PRADA_YEMEK_PAGE
-    ? (BASE + '/models/prada-masa.glb?v=20261203')
-    : (IS_BONBON_PAGE ? (BASE + '/models/bonbon-berjer.glb?v=20261202v2') : (BASE + '/models/limoon-koltuk-tam-takim.glb'));
+    ? (BASE + '/models/prada-masa.glb?v=20261203v2')
+    : IS_SINGLE_TABLE_PAGE
+    ? SINGLE_TABLE_INFO.url
+    : (IS_BONBON_PAGE ? (BASE + '/models/bonbon-berjer.glb?v=20261203v2') : (BASE + '/models/limoon-koltuk-tam-takim.glb'));
 
   // Ensure model-viewer script is loaded once
   if (!document.querySelector('script[src*="model-viewer"]')) {
@@ -513,14 +535,14 @@
   var hwIn = document.getElementById('lm2-hw'); if (hwIn) hwIn.oninput = updateLmDoor;
 
   var activeTab = 'room';
-  var selectedPieceId = IS_PRADA_YEMEK_PAGE ? 'pmasa' : 'sofa3';
+  var selectedPieceId = IS_PRADA_YEMEK_PAGE ? 'pmasa' : (IS_SINGLE_TABLE_PAGE ? SINGLE_TABLE_INFO.id : 'sofa3');
   var activeColorHex = COLORS[0].hex;
   var savedScrollY = 0;
 
   // Populate Piece Bar
   function renderPieceBar() {
     pieceBar.innerHTML = '';
-    if (activeTab === 'ar' && !IS_PRADA_YEMEK_PAGE) {
+    if (activeTab === 'ar' && !IS_PRADA_YEMEK_PAGE && !IS_SINGLE_TABLE_PAGE) {
       var allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'lm2-pill' + (selectedPieceId === 'all' ? ' act' : '');

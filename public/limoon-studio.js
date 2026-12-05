@@ -355,17 +355,35 @@
     : (_has('oslo') && _has('yemek'))
     ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261204', cz: 0.70 }
     : (_has('efes') && _has('yemek'))
-    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261204', sandalye: '/models/efes-sandalye.glb?v=20261204', cz: 0.72 }
+    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261206', sandalye: '/models/efes-sandalye.glb?v=20261204', cz: 0.72 }
+    : (_has('berlin') && _has('masa'))
+    ? { key: 'berlin', label: 'Berlin', masa: '/models/berlin-masa.glb?v=20261206', sandalye: '/models/berlin-sandalye.glb?v=20261206', round: true, r: 0.76 }
+    : (_has('bohem') && _has('masa'))
+    ? { key: 'bohem', label: 'Bohem', masa: '/models/bohem-masa.glb?v=20261206', sandalye: '/models/bohem-sandalye.glb?v=20261206', round: true, r: 0.74 }
+    : (_has('cherry') && _has('masa'))
+    ? { key: 'cherry', label: 'Cherry', masa: '/models/cherry-masa.glb?v=20261206', sandalye: '/models/cherry-sandalye.glb?v=20261206', round: true, r: 0.75 }
+    : (_has('elegance') && _has('masa'))
+    ? { key: 'elegance', label: 'Elegance', masa: '/models/elegance-masa.glb?v=20261206', sandalye: '/models/elegance-sandalye.glb?v=20261206', round: true, r: 0.75 }
+    : (_has('hera') && _has('masa'))
+    ? { key: 'hera', label: 'Hera', masa: '/models/hera-masa.glb?v=20261206', sandalye: '/models/hera-sandalye.glb?v=20261206', round: true, r: 0.75 }
+    : (_has('latte') && _has('masa'))
+    ? { key: 'latte', label: 'Latte', masa: '/models/latte-masa.glb?v=20261206', sandalye: '/models/latte-sandalye.glb?v=20261206', round: true, r: 0.75 }
     : null;
   var IS_DINING_SET_PAGE = !!DINING_SET;
 
-  var PIECES = IS_DINING_SET_PAGE ? [
+  var PIECES = IS_DINING_SET_PAGE ? (DINING_SET.round ? [
+    { id: 'dmasa', label: DINING_SET.label + ' Masa', url: BASE + DINING_SET.masa, x: 0, z: 0, rot: 0 },
+    { id: 'ds1', label: DINING_SET.label + ' Sandalye 1', url: BASE + DINING_SET.sandalye, x: 0, z: -DINING_SET.r, rot: 0 },
+    { id: 'ds2', label: DINING_SET.label + ' Sandalye 2', url: BASE + DINING_SET.sandalye, x: 0, z: DINING_SET.r, rot: 180 },
+    { id: 'ds3', label: DINING_SET.label + ' Sandalye 3', url: BASE + DINING_SET.sandalye, x: -DINING_SET.r, z: 0, rot: 90 },
+    { id: 'ds4', label: DINING_SET.label + ' Sandalye 4', url: BASE + DINING_SET.sandalye, x: DINING_SET.r, z: 0, rot: -90 }
+  ] : [
     { id: 'dmasa', label: DINING_SET.label + ' Yemek Masası', url: BASE + DINING_SET.masa, x: 0, z: 0, rot: 0 },
     { id: 'ds1', label: DINING_SET.label + ' Sandalye 1', url: BASE + DINING_SET.sandalye, x: -0.48, z: -DINING_SET.cz, rot: 0 },
     { id: 'ds2', label: DINING_SET.label + ' Sandalye 2', url: BASE + DINING_SET.sandalye, x: 0.48, z: -DINING_SET.cz, rot: 0 },
     { id: 'ds3', label: DINING_SET.label + ' Sandalye 3', url: BASE + DINING_SET.sandalye, x: -0.48, z: DINING_SET.cz, rot: 180 },
     { id: 'ds4', label: DINING_SET.label + ' Sandalye 4', url: BASE + DINING_SET.sandalye, x: 0.48, z: DINING_SET.cz, rot: 180 }
-  ] : [
+  ]) : [
     { id: 'sofa3', label: IS_BONBON_PAGE ? "Bonbon 3'lü Koltuk" : "3'lü Koltuk", url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-3lu-koltuk.glb?v=20261201' : '/models/limoon-3lu-koltuk.glb'), x: 0, z: -1.05, rot: 0 },
     { id: 'sofa2', label: "2'li Koltuk", url: BASE + '/models/limoon-2li-koltuk.glb', x: -1.55, z: 0.35, rot: 90 },
     { id: 'chair', label: IS_BONBON_PAGE ? 'Bonbon Berjer' : 'Tekli Berjer', url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-berjer.glb?v=20261203v2' : '/models/limoon-berjer.glb'), x: 1.45, z: 0.35, rot: -105 },

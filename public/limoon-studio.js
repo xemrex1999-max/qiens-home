@@ -342,15 +342,26 @@
     { name: 'Gece Mavisi', hex: '#253D5E' }
   ];
 
-  var _path = (location.pathname || '').toLowerCase();
-  var _title = (document.title || '').toLowerCase();
+  var _norm = function (s) {
+    return (s || '').toLowerCase()
+      .replace(/\u0307/g, '')
+      .replace(/ı/g, 'i')
+      .replace(/ö/g, 'o')
+      .replace(/ü/g, 'u')
+      .replace(/ş/g, 's')
+      .replace(/ç/g, 'c')
+      .replace(/ğ/g, 'g');
+  };
+  var _rawPath = location.pathname || '';
+  try { _rawPath = decodeURIComponent(_rawPath); } catch (e) {}
+  var _path = _norm(_rawPath);
+  var _title = _norm(document.title || '');
   var _has = function (k) { return _path.indexOf(k) !== -1 || _title.indexOf(k) !== -1; };
-  var IS_BONBON_PAGE = _has('bonbon');
   var DINING_SET = (_has('prada') && _has('yemek'))
     ? { key: 'prada', label: 'Prada', masa: '/models/prada-masa.glb?v=20261204', sandalye: '/models/prada-sandalye.glb?v=20261204', konsol: '/models/prada-konsol.glb?v=20261206v2', cz: 0.68 }
-    : ((_has('inci') || _has('İnci'.toLowerCase())) && _has('yemek'))
+    : (_has('inci') && _has('yemek'))
     ? { key: 'inci', label: 'İnci', masa: '/models/inci-masa.glb?v=20261204', sandalye: '/models/inci-sandalye.glb?v=20261204', konsol: '/models/inci-konsol.glb?v=20261206v2', cz: 0.72 }
-    : ((_has('istanbul') || _has('İst'.toLowerCase())) && _has('yemek'))
+    : (_has('istanbul') && _has('yemek'))
     ? { key: 'istanbul', label: 'İstanbul', masa: '/models/istanbul-masa.glb?v=20261204', sandalye: '/models/istanbul-sandalye.glb?v=20261206v2', konsol: '/models/istanbul-konsol.glb?v=20261206v2', cz: 0.70 }
     : (_has('oslo') && _has('yemek'))
     ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261206v2', konsol: '/models/oslo-konsol.glb?v=20261206v2', cz: 0.70 }
@@ -373,6 +384,49 @@
     : null;
   var IS_DINING_SET_PAGE = !!DINING_SET;
 
+  var _NOT_OTHER_CAT = !IS_DINING_SET_PAGE && !_has('yatak') && !_has('genc') && !_has('tv-unitesi') && !_has('tv unitesi');
+  var SOFA_SET = !_NOT_OTHER_CAT ? null
+    : _has('bonbon')
+    ? { key: 'bonbon', label: 'Bonbon', sofa: '/models/bonbon-3lu-koltuk.glb?v=20261201', berjer: '/models/bonbon-berjer.glb?v=20261203v2', corner: false }
+    : _has('arden')
+    ? { key: 'arden', label: 'Arden', sofa: '/models/arden-3lu-koltuk.glb?v=20261207', berjer: '/models/arden-berjer.glb?v=20261207', corner: false }
+    : (_has('caglayan') && _has('kose'))
+    ? { key: 'caglayan-kose', label: 'Çağlayan', sofa: '/models/caglayan-kose-koltuk.glb?v=20261207', berjer: '/models/caglayan-berjer.glb?v=20261207', corner: true }
+    : _has('caglayan')
+    ? { key: 'caglayan', label: 'Çağlayan', sofa: '/models/caglayan-3lu-koltuk.glb?v=20261207', berjer: '/models/caglayan-berjer.glb?v=20261207', corner: false }
+    : (_has('craft') && _has('kose'))
+    ? { key: 'craft-kose', label: 'Craft', sofa: '/models/craft-kose-koltuk.glb?v=20261207', berjer: '/models/craft-berjer.glb?v=20261207', corner: true }
+    : _has('craft')
+    ? { key: 'craft', label: 'Craft', sofa: '/models/craft-3lu-koltuk.glb?v=20261207', berjer: '/models/craft-berjer.glb?v=20261207', corner: false }
+    : _has('derin')
+    ? { key: 'derin', label: 'Derin', sofa: '/models/derin-3lu-koltuk.glb?v=20261207', berjer: '/models/derin-berjer.glb?v=20261207', corner: false }
+    : (_has('diva') && _has('kose'))
+    ? { key: 'diva-kose', label: 'Diva', sofa: '/models/diva-kose-koltuk.glb?v=20261207', berjer: '/models/diva-berjer.glb?v=20261207', corner: true }
+    : (_has('diva') && _has('koltuk'))
+    ? { key: 'diva', label: 'Diva', sofa: '/models/diva-3lu-koltuk.glb?v=20261207', berjer: '/models/diva-berjer.glb?v=20261207', corner: false }
+    : (_has('esse') && _has('kose'))
+    ? { key: 'esse-kose', label: 'Esse', sofa: '/models/esse-kose-koltuk.glb?v=20261207v2', berjer: '/models/esse-berjer.glb?v=20261207', corner: true }
+    : _has('esse')
+    ? { key: 'esse', label: 'Esse', sofa: '/models/esse-3lu-koltuk.glb?v=20261207', berjer: '/models/esse-berjer.glb?v=20261207', corner: false }
+    : (_has('freya') && _has('kose'))
+    ? { key: 'freya-kose', label: 'Freya', sofa: '/models/freya-kose-koltuk.glb?v=20261207', berjer: '/models/freya-berjer.glb?v=20261207', corner: true }
+    : _has('freya')
+    ? { key: 'freya', label: 'Freya', sofa: '/models/freya-3lu-koltuk.glb?v=20261207', berjer: '/models/freya-berjer.glb?v=20261207', corner: false }
+    : (_has('hera') && _has('koltuk'))
+    ? { key: 'hera', label: 'Hera', sofa: '/models/hera-3lu-koltuk.glb?v=20261207', berjer: '/models/hera-berjer.glb?v=20261207', corner: false }
+    : (_has('inci') && _has('koltuk'))
+    ? { key: 'inci', label: 'İnci', sofa: '/models/inci-3lu-koltuk.glb?v=20261207', berjer: '/models/inci-berjer.glb?v=20261207', corner: false }
+    : (_has('istanbul') && _has('koltuk'))
+    ? { key: 'istanbul', label: 'İstanbul', sofa: '/models/istanbul-3lu-koltuk.glb?v=20261207', berjer: '/models/istanbul-berjer.glb?v=20261207', corner: false }
+    : _has('yildiz')
+    ? { key: 'yildiz', label: 'Yıldız', sofa: '/models/yildiz-3lu-koltuk.glb?v=20261207', berjer: '/models/yildiz-berjer.glb?v=20261207', corner: false }
+    : (_has('zen') && _has('koltuk'))
+    ? { key: 'zen', label: 'Zen', sofa: '/models/zen-3lu-koltuk.glb?v=20261207', berjer: '/models/zen-berjer.glb?v=20261207', corner: false }
+    : _has('zeta')
+    ? { key: 'zeta', label: 'Zeta', sofa: '/models/zeta-3lu-koltuk.glb?v=20261207v2', berjer: '/models/zeta-berjer.glb?v=20261207', corner: false }
+    : null;
+  var IS_SOFA_SET_PAGE = !!SOFA_SET;
+
   var PIECES = IS_DINING_SET_PAGE ? (DINING_SET.round ? [
     { id: 'dmasa', label: DINING_SET.label + ' Masa', url: BASE + DINING_SET.masa, x: 0, z: 0, rot: 0 },
     { id: 'ds1', label: DINING_SET.label + ' Sandalye 1', url: BASE + DINING_SET.sandalye, x: 0, z: -DINING_SET.r, rot: 0 },
@@ -387,16 +441,25 @@
     { id: 'ds4', label: DINING_SET.label + ' Sandalye 4', url: BASE + DINING_SET.sandalye, x: 0.48, z: 0.25 + DINING_SET.cz, rot: 180 }
   ].concat(DINING_SET.konsol ? [
     { id: 'dkonsol', label: DINING_SET.label + ' Konsol & Ayna', url: BASE + DINING_SET.konsol, x: 0, z: -1.48, rot: 0 }
-  ] : [])) : [
-    { id: 'sofa3', label: IS_BONBON_PAGE ? "Bonbon 3'lü Koltuk" : "3'lü Koltuk", url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-3lu-koltuk.glb?v=20261201' : '/models/limoon-3lu-koltuk.glb'), x: 0, z: -1.05, rot: 0 },
+  ] : [])) : IS_SOFA_SET_PAGE ? (SOFA_SET.corner ? [
+    { id: 'sofa3', label: SOFA_SET.label + ' Köşe Koltuk', url: BASE + SOFA_SET.sofa, x: -0.15, z: -0.35, rot: 0 },
+    { id: 'chair', label: SOFA_SET.label + ' Berjer', url: BASE + SOFA_SET.berjer, x: 1.85, z: 0.90, rot: -125 },
+    { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0.25, z: 0.90, rot: 0 }
+  ] : [
+    { id: 'sofa3', label: SOFA_SET.label + " 3'lü Koltuk 1", url: BASE + SOFA_SET.sofa, x: 0, z: -1.15, rot: 0 },
+    { id: 'sofa3b', label: SOFA_SET.label + " 3'lü Koltuk 2", url: BASE + SOFA_SET.sofa, x: -1.75, z: 0.35, rot: 90 },
+    { id: 'chair', label: SOFA_SET.label + ' Berjer', url: BASE + SOFA_SET.berjer, x: 1.55, z: 0.40, rot: -105 },
+    { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
+  ]) : [
+    { id: 'sofa3', label: "3'lü Koltuk", url: BASE + '/models/limoon-3lu-koltuk.glb', x: 0, z: -1.05, rot: 0 },
     { id: 'sofa2', label: "2'li Koltuk", url: BASE + '/models/limoon-2li-koltuk.glb', x: -1.55, z: 0.35, rot: 90 },
-    { id: 'chair', label: IS_BONBON_PAGE ? 'Bonbon Berjer' : 'Tekli Berjer', url: BASE + (IS_BONBON_PAGE ? '/models/bonbon-berjer.glb?v=20261203v2' : '/models/limoon-berjer.glb'), x: 1.45, z: 0.35, rot: -105 },
+    { id: 'chair', label: 'Tekli Berjer', url: BASE + '/models/limoon-berjer.glb', x: 1.45, z: 0.35, rot: -105 },
     { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
   ];
 
   var FULL_SET_URL = IS_DINING_SET_PAGE
     ? (BASE + DINING_SET.masa)
-    : (IS_BONBON_PAGE ? (BASE + '/models/bonbon-berjer.glb?v=20261203v2') : (BASE + '/models/limoon-koltuk-tam-takim.glb'));
+    : (IS_SOFA_SET_PAGE ? (BASE + SOFA_SET.sofa) : (BASE + '/models/limoon-koltuk-tam-takim.glb'));
 
   // Ensure model-viewer script is loaded once
   if (!document.querySelector('script[src*="model-viewer"]')) {
@@ -556,7 +619,7 @@
   // Populate Piece Bar
   function renderPieceBar() {
     pieceBar.innerHTML = '';
-    if (activeTab === 'ar' && !IS_DINING_SET_PAGE) {
+    if (activeTab === 'ar' && !IS_DINING_SET_PAGE && !IS_SOFA_SET_PAGE) {
       var allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'lm2-pill' + (selectedPieceId === 'all' ? ' act' : '');
@@ -566,12 +629,18 @@
     }
     var visiblePieces = (activeTab === 'ar' && IS_DINING_SET_PAGE)
       ? PIECES.filter(function (p) { return p.id === 'dmasa' || p.id === 'ds1' || p.id === 'dkonsol'; })
+      : (activeTab === 'ar' && IS_SOFA_SET_PAGE)
+      ? PIECES.filter(function (p) { return p.id !== 'sofa3b'; })
       : PIECES;
     visiblePieces.forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lm2-pill' + (selectedPieceId === p.id ? ' act' : '');
-      b.textContent = (activeTab === 'ar' && IS_DINING_SET_PAGE && p.id === 'ds1') ? (DINING_SET.label + ' Sandalye') : p.label;
+      b.textContent = (activeTab === 'ar' && IS_DINING_SET_PAGE && p.id === 'ds1')
+        ? (DINING_SET.label + ' Sandalye')
+        : (activeTab === 'ar' && IS_SOFA_SET_PAGE && !SOFA_SET.corner && p.id === 'sofa3')
+        ? (SOFA_SET.label + " 3'lü Koltuk")
+        : p.label;
       b.onclick = function () {
         selectedPieceId = p.id;
         renderPieceBar();
@@ -622,6 +691,8 @@
         if (toolsHost) toolsHost.style.display = 'none';
         pieceBar.style.display = 'flex';
         colorBar.style.display = 'none';
+        if (IS_SOFA_SET_PAGE && selectedPieceId === 'sofa3b') selectedPieceId = 'sofa3';
+        if (IS_DINING_SET_PAGE && (selectedPieceId === 'ds2' || selectedPieceId === 'ds3' || selectedPieceId === 'ds4')) selectedPieceId = 'ds1';
         renderPieceBar();
         var chosen = PIECES.find(function (p) { return p.id === selectedPieceId; });
         mvEl.setAttribute('src', chosen ? chosen.url : FULL_SET_URL);

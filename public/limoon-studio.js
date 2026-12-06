@@ -358,17 +358,17 @@
   var _title = _norm(document.title || '');
   var _has = function (k) { return _path.indexOf(k) !== -1 || _title.indexOf(k) !== -1; };
   var DINING_SET = (_has('prada') && _has('yemek'))
-    ? { key: 'prada', label: 'Prada', masa: '/models/prada-masa.glb?v=20261204', sandalye: '/models/prada-sandalye.glb?v=20261204', konsol: '/models/prada-konsol.glb?v=20261206v2', cz: 0.68 }
+    ? { key: 'prada', label: 'Prada', masa: '/models/prada-masa.glb?v=20261204', sandalye: '/models/prada-sandalye.glb?v=20261204', konsol: '/models/prada-konsol.glb?v=20261207v3', cz: 0.68 }
     : (_has('inci') && _has('yemek'))
-    ? { key: 'inci', label: 'İnci', masa: '/models/inci-masa.glb?v=20261204', sandalye: '/models/inci-sandalye.glb?v=20261204', konsol: '/models/inci-konsol.glb?v=20261206v2', cz: 0.72 }
+    ? { key: 'inci', label: 'İnci', masa: '/models/inci-masa.glb?v=20261204', sandalye: '/models/inci-sandalye.glb?v=20261204', konsol: '/models/inci-konsol.glb?v=20261207v3', cz: 0.72 }
     : (_has('istanbul') && _has('yemek'))
-    ? { key: 'istanbul', label: 'İstanbul', masa: '/models/istanbul-masa.glb?v=20261204', sandalye: '/models/istanbul-sandalye.glb?v=20261206v2', konsol: '/models/istanbul-konsol.glb?v=20261206v2', cz: 0.70 }
+    ? { key: 'istanbul', label: 'İstanbul', masa: '/models/istanbul-masa.glb?v=20261204', sandalye: '/models/istanbul-sandalye.glb?v=20261206v2', konsol: '/models/istanbul-konsol.glb?v=20261207v3', cz: 0.70 }
     : (_has('oslo') && _has('yemek'))
-    ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261206v2', konsol: '/models/oslo-konsol.glb?v=20261206v2', cz: 0.70 }
+    ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261206v2', konsol: '/models/oslo-konsol.glb?v=20261207v3', cz: 0.70 }
     : (_has('efes') && _has('yemek'))
-    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261206', sandalye: '/models/efes-sandalye.glb?v=20261206v2', konsol: '/models/efes-konsol.glb?v=20261206v2', cz: 0.72 }
+    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261206', sandalye: '/models/efes-sandalye.glb?v=20261206v2', konsol: '/models/efes-konsol.glb?v=20261207v3', cz: 0.72 }
     : ((_has('diva') && _has('yemek')) || _path.indexOf('diva-yatak-odasi-takimi-2') !== -1)
-    ? { key: 'diva', label: 'Diva', masa: '/models/diva-masa.glb?v=20261206', sandalye: '/models/diva-sandalye.glb?v=20261206', konsol: '/models/diva-konsol.glb?v=20261206v2', cz: 0.72 }
+    ? { key: 'diva', label: 'Diva', masa: '/models/diva-masa.glb?v=20261206', sandalye: '/models/diva-sandalye.glb?v=20261206', konsol: '/models/diva-konsol.glb?v=20261207v3', cz: 0.72 }
     : (_has('berlin') && _has('masa'))
     ? { key: 'berlin', label: 'Berlin', masa: '/models/berlin-masa.glb?v=20261206', sandalye: '/models/berlin-sandalye.glb?v=20261206', round: true, r: 0.76 }
     : (_has('bohem') && _has('masa'))
@@ -442,19 +442,16 @@
   ].concat(DINING_SET.konsol ? [
     { id: 'dkonsol', label: DINING_SET.label + ' Konsol & Ayna', url: BASE + DINING_SET.konsol, x: 0, z: -1.48, rot: 0 }
   ] : [])) : IS_SOFA_SET_PAGE ? (SOFA_SET.corner ? [
-    { id: 'sofa3', label: SOFA_SET.label + ' Köşe Koltuk', url: BASE + SOFA_SET.sofa, x: -0.15, z: -0.35, rot: 0 },
-    { id: 'chair', label: SOFA_SET.label + ' Berjer', url: BASE + SOFA_SET.berjer, x: 1.85, z: 0.90, rot: -125 },
-    { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0.25, z: 0.90, rot: 0 }
+    { id: 'sofa3', label: SOFA_SET.label + ' Köşe Koltuk', url: BASE + SOFA_SET.sofa, x: -0.20, z: -0.20, rot: 0 },
+    { id: 'chair', label: SOFA_SET.label + ' Berjer', url: BASE + SOFA_SET.berjer, x: 1.75, z: 0.85, rot: -125 }
   ] : [
-    { id: 'sofa3', label: SOFA_SET.label + " 3'lü Koltuk 1", url: BASE + SOFA_SET.sofa, x: 0, z: -1.15, rot: 0 },
-    { id: 'sofa3b', label: SOFA_SET.label + " 3'lü Koltuk 2", url: BASE + SOFA_SET.sofa, x: -1.75, z: 0.35, rot: 90 },
-    { id: 'chair', label: SOFA_SET.label + ' Berjer', url: BASE + SOFA_SET.berjer, x: 1.55, z: 0.40, rot: -105 },
-    { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
+    { id: 'sofa3', label: SOFA_SET.label + " 3'lü Koltuk 1", url: BASE + SOFA_SET.sofa, x: 0, z: -1.10, rot: 0 },
+    { id: 'sofa3b', label: SOFA_SET.label + " 3'lü Koltuk 2", url: BASE + SOFA_SET.sofa, x: -1.65, z: 0.40, rot: 90 },
+    { id: 'chair', label: SOFA_SET.label + ' Berjer', url: BASE + SOFA_SET.berjer, x: 1.45, z: 0.45, rot: -105 }
   ]) : [
     { id: 'sofa3', label: "3'lü Koltuk", url: BASE + '/models/limoon-3lu-koltuk.glb', x: 0, z: -1.05, rot: 0 },
     { id: 'sofa2', label: "2'li Koltuk", url: BASE + '/models/limoon-2li-koltuk.glb', x: -1.55, z: 0.35, rot: 90 },
-    { id: 'chair', label: 'Tekli Berjer', url: BASE + '/models/limoon-berjer.glb', x: 1.45, z: 0.35, rot: -105 },
-    { id: 'table', label: 'Orta Sehpa', url: BASE + '/models/limoon-orta-sehpa.glb', x: 0, z: 0.35, rot: 0 }
+    { id: 'chair', label: 'Tekli Berjer', url: BASE + '/models/limoon-berjer.glb', x: 1.45, z: 0.35, rot: -105 }
   ];
 
   var FULL_SET_URL = IS_DINING_SET_PAGE
@@ -722,6 +719,7 @@
       var OrbitControlsMod = await import('https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js');
       var GLTFLoaderMod = await import('https://esm.sh/three@0.169.0/examples/jsm/loaders/GLTFLoader.js');
       var GLTFExporterMod = await import('https://esm.sh/three@0.169.0/examples/jsm/exporters/GLTFExporter.js');
+      var RoomEnvMod = await import('https://esm.sh/three@0.169.0/examples/jsm/environments/RoomEnvironment.js');
 
       var scene = new THREE.Scene();
       scene.background = new THREE.Color(0xf4efe6);
@@ -738,6 +736,9 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.08;
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvMod.RoomEnvironment(), 0.04).texture;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.72;
       threeHost.insertBefore(renderer.domElement, threeHost.firstChild);
 
       var controls = new OrbitControlsMod.OrbitControls(camera, renderer.domElement);

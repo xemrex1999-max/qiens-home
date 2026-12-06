@@ -347,17 +347,17 @@
   var _has = function (k) { return _path.indexOf(k) !== -1 || _title.indexOf(k) !== -1; };
   var IS_BONBON_PAGE = _has('bonbon');
   var DINING_SET = (_has('prada') && _has('yemek'))
-    ? { key: 'prada', label: 'Prada', masa: '/models/prada-masa.glb?v=20261204', sandalye: '/models/prada-sandalye.glb?v=20261204', konsol: '/models/prada-konsol.glb?v=20261206', cz: 0.68 }
+    ? { key: 'prada', label: 'Prada', masa: '/models/prada-masa.glb?v=20261204', sandalye: '/models/prada-sandalye.glb?v=20261204', konsol: '/models/prada-konsol.glb?v=20261206v2', cz: 0.68 }
     : ((_has('inci') || _has('İnci'.toLowerCase())) && _has('yemek'))
-    ? { key: 'inci', label: 'İnci', masa: '/models/inci-masa.glb?v=20261204', sandalye: '/models/inci-sandalye.glb?v=20261204', konsol: '/models/inci-konsol.glb?v=20261206', cz: 0.72 }
+    ? { key: 'inci', label: 'İnci', masa: '/models/inci-masa.glb?v=20261204', sandalye: '/models/inci-sandalye.glb?v=20261204', konsol: '/models/inci-konsol.glb?v=20261206v2', cz: 0.72 }
     : ((_has('istanbul') || _has('İst'.toLowerCase())) && _has('yemek'))
-    ? { key: 'istanbul', label: 'İstanbul', masa: '/models/istanbul-masa.glb?v=20261204', sandalye: '/models/istanbul-sandalye.glb?v=20261206v2', konsol: '/models/istanbul-konsol.glb?v=20261206', cz: 0.70 }
+    ? { key: 'istanbul', label: 'İstanbul', masa: '/models/istanbul-masa.glb?v=20261204', sandalye: '/models/istanbul-sandalye.glb?v=20261206v2', konsol: '/models/istanbul-konsol.glb?v=20261206v2', cz: 0.70 }
     : (_has('oslo') && _has('yemek'))
-    ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261206v2', konsol: '/models/oslo-konsol.glb?v=20261206', cz: 0.70 }
+    ? { key: 'oslo', label: 'Oslo', masa: '/models/oslo-masa.glb?v=20261204', sandalye: '/models/oslo-sandalye.glb?v=20261206v2', konsol: '/models/oslo-konsol.glb?v=20261206v2', cz: 0.70 }
     : (_has('efes') && _has('yemek'))
-    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261206', sandalye: '/models/efes-sandalye.glb?v=20261206v2', konsol: '/models/efes-konsol.glb?v=20261206', cz: 0.72 }
+    ? { key: 'efes', label: 'Efes', masa: '/models/efes-masa.glb?v=20261206', sandalye: '/models/efes-sandalye.glb?v=20261206v2', konsol: '/models/efes-konsol.glb?v=20261206v2', cz: 0.72 }
     : ((_has('diva') && _has('yemek')) || _path.indexOf('diva-yatak-odasi-takimi-2') !== -1)
-    ? { key: 'diva', label: 'Diva', masa: '/models/diva-masa.glb?v=20261206', sandalye: '/models/diva-sandalye.glb?v=20261206', konsol: '/models/diva-konsol.glb?v=20261206', cz: 0.72 }
+    ? { key: 'diva', label: 'Diva', masa: '/models/diva-masa.glb?v=20261206', sandalye: '/models/diva-sandalye.glb?v=20261206', konsol: '/models/diva-konsol.glb?v=20261206v2', cz: 0.72 }
     : (_has('berlin') && _has('masa'))
     ? { key: 'berlin', label: 'Berlin', masa: '/models/berlin-masa.glb?v=20261206', sandalye: '/models/berlin-sandalye.glb?v=20261206', round: true, r: 0.76 }
     : (_has('bohem') && _has('masa'))

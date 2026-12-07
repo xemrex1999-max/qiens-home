@@ -45,8 +45,12 @@
     '.lm2-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center;-webkit-overflow-scrolling:touch;}',
     '.lm2-pill{padding:5px 11px;border-radius:999px;border:1px solid #DDD4C3;background:#FFF;color:#1C1917;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;}',
     '.lm2-pill.act,.lm2-pill:hover{background:#D4A017;color:#FFF;border-color:#D4A017;}',
-    '.lm2-swatch{width:22px;height:22px;border-radius:50%;border:2px solid #FFF;box-shadow:0 0 0 1px #C5BAA6;cursor:pointer;flex-shrink:0;transition:transform .15s;}',
-    '.lm2-swatch.act{box-shadow:0 0 0 2px #D4A017;transform:scale(1.15);}',
+    '.lm2-swatch{width:22px;height:22px;border-radius:50%;border:2px solid #FFF;box-shadow:0 0 0 1px #C5BAA6;cursor:pointer;flex-shrink:0;transition:transform .15s,box-shadow .15s;position:relative;}',
+    '.lm2-swatch.act{box-shadow:0 0 0 2px #D4A017;transform:scale(1.16);}',
+    '.lm2-swatch.orig{background:conic-gradient(from 45deg,#F3EDE2,#C9B99F,#8C785E,#F3EDE2)!important;}',
+    '.lm2-ctab{padding:4px 10px;border-radius:999px;border:1px solid #DDD4C3;background:#FFF;color:#575049;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;}',
+    '.lm2-ctab.act{background:#1C1917;color:#E5B84B;border-color:#1C1917;}',
+    '.lm2-cname{font-size:10.5px;font-weight:700;color:#6E655B;white-space:nowrap;margin-left:2px;flex-shrink:0;}',
     '.lm2-stage{flex:1;position:relative;width:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#FFFFFF 0%,#EFEAE0 100%);touch-action:none;}',
     '#lm2-three-host{width:100%;height:100%;position:relative;touch-action:none;}',
     '#lm2-three-host canvas{display:block;width:100%!important;height:100%!important;touch-action:none!important;}',
@@ -333,14 +337,29 @@
   /* =========================================================================
    * 2. WHATSAPP-MATCHING 3D BUTTON + MULTI-PIECE INTERACTIVE 3D & AR MODAL
    * ========================================================================= */
-  var COLORS = [
-    { name: 'Krem Boucle', hex: '#E4DAC8' },
-    { name: 'Vizon Bej', hex: '#C6B39A' },
-    { name: 'Antrasit', hex: '#34373E' },
-    { name: 'Terracotta', hex: '#A55B43' },
-    { name: 'Zümrüt', hex: '#235945' },
-    { name: 'Gece Mavisi', hex: '#253D5E' }
+  var FABRIC_COLORS = [
+    { name: 'Orijinal', hex: 'ORIG' },
+    { name: 'Krem Bukle', hex: '#EBE3D5' },
+    { name: 'Ekru Keten', hex: '#D8CEBE' },
+    { name: 'Kaşmir Vizon', hex: '#B9A58F' },
+    { name: 'Taş Grisi', hex: '#9A968F' },
+    { name: 'Adaçayı Yeşili', hex: '#7D8C7D' },
+    { name: 'Karamel Konyak', hex: '#A8734B' },
+    { name: 'Terracotta', hex: '#A45A45' },
+    { name: 'Gece Laciverti', hex: '#2B3E58' },
+    { name: 'Antrasit', hex: '#383B42' }
   ];
+  var WOOD_COLORS = [
+    { name: 'Orijinal', hex: 'ORIG' },
+    { name: 'Traverten Bej', hex: '#E4DAC8' },
+    { name: 'Krem Lake', hex: '#F1ECE3' },
+    { name: 'Doğal Meşe', hex: '#C6A378' },
+    { name: 'Kaşmir Mat', hex: '#BFB2A3' },
+    { name: 'Sıcak Ceviz', hex: '#866043' },
+    { name: 'Füme Ceviz', hex: '#544337' },
+    { name: 'Antrasit Mat', hex: '#3B3D42' }
+  ];
+  var COLORS = FABRIC_COLORS;
 
   var _norm = function (s) {
     return (s || '').toLowerCase()
@@ -483,27 +502,27 @@
         '<div class="lm2-top">' +
           '<div class="lm2-tabs">' +
             '<button type="button" class="lm2-tab act" data-tab="room">🛋️ Odayı Düzenle</button>' +
-            '<button type="button" class="lm2-tab" data-tab="ar">📱 1:1 Hızlı AR</button>' +
+            '<button type="button" class="lm2-tab" data-tab="ar">✨ Odanda Canlı Gör</button>' +
             '<button type="button" class="lm2-tab" data-tab="tools">🧩 Modül &amp; Kapı Ölçü</button>' +
           '</div>' +
           '<button type="button" class="lm2-close" id="lm2-close">✕</button>' +
         '</div>' +
         '<div class="lm2-bar" id="lm2-piece-bar"></div>' +
-        '<div class="lm2-bar" id="lm2-color-bar"><span style="font-size:11px;font-weight:700;color:#786B5E;margin-right:4px;">Kumaş Rengi:</span></div>' +
+        '<div class="lm2-bar" id="lm2-color-bar"></div>' +
       '</div>' +
       '<div class="lm2-stage">' +
         '<div id="lm2-three-host">' +
-          '<div class="lm2-hint" id="lm2-hint">💡 Herhangi bir koltuğa dokunup sürükle veya çevir</div>' +
+          '<div class="lm2-hint" id="lm2-hint">💡 Herhangi bir parçaya dokunup sürükle veya çevir</div>' +
           '<div class="lm2-ctrl-dock" id="lm2-dock">' +
             '<button type="button" class="lm2-cbtn" id="lm2-rot-l">↶ Sola Çevir</button>' +
             '<button type="button" class="lm2-cbtn" id="lm2-rot-r">↷ Sağa Çevir</button>' +
             '<button type="button" class="lm2-cbtn" id="lm2-reset">🔄 Sıfırla</button>' +
-            '<button type="button" class="lm2-cbtn gold" id="lm2-launch-ar">📱 Odamda Gör (AR)</button>' +
+            '<button type="button" class="lm2-cbtn gold" id="lm2-launch-ar">✨ Odanda Canlı Gör</button>' +
           '</div>' +
         '</div>' +
         '<div id="lm2-mv-host">' +
           '<model-viewer id="lm2-mv" src="" ar ar-modes="scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls touch-action="none" tone-mapping="neutral" exposure="1.05" shadow-intensity="1.25" shadow-softness="0.85" environment-image="neutral" bounds="tight" style="width:100%;height:100%;outline:none;touch-action:none;">' +
-            '<button slot="ar-button" style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#1C1917;color:#FFF;border:1.5px solid #D4A017;border-radius:999px;padding:12px 24px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.3);">📱 Gerçek Ölçüyle Odama Koy (AR)</button>' +
+            '<button slot="ar-button" style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#1C1917;color:#FFF;border:1.5px solid #D4A017;border-radius:999px;padding:12px 24px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.3);">✨ Odamda Canlı Yerleştir</button>' +
           '</model-viewer>' +
         '</div>' +
         '<div id="lm2-tools-host" style="display:none;width:100%;height:100%;overflow-y:auto;padding:18px;background:#FAF8F5;box-sizing:border-box;font-family:inherit;color:#1C1917;">' +
@@ -651,21 +670,68 @@
     });
   }
 
-  // Populate Color Swatches
-  COLORS.forEach(function (c, i) {
-    var sw = document.createElement('button');
-    sw.type = 'button';
-    sw.className = 'lm2-swatch' + (i === 0 ? ' act' : '');
-    sw.style.background = c.hex;
-    sw.title = c.name;
-    sw.onclick = function () {
-      activeColorHex = c.hex;
-      colorBar.querySelectorAll('.lm2-swatch').forEach(function (x) { x.classList.remove('act'); });
-      sw.classList.add('act');
-      applyFabricColor(c.hex);
-    };
-    colorBar.appendChild(sw);
-  });
+  // Populate Clean, Uncluttered Color Swatches (Split Wood [Masa+Konsol] vs Chair Fabric on Dining Sets!)
+  var activeColorChannel = IS_DINING_SET_PAGE ? 'wood' : 'fabric';
+  var activeFabricHex = 'ORIG';
+  var activeWoodHex = 'ORIG';
+
+  function renderColorBar() {
+    colorBar.innerHTML = '';
+    if (IS_DINING_SET_PAGE) {
+      var woodLabel = (DINING_SET && DINING_SET.konsol) ? 'Masa & Konsol' : 'Masa Rengi';
+      var tWood = document.createElement('button');
+      tWood.type = 'button';
+      tWood.className = 'lm2-ctab' + (activeColorChannel === 'wood' ? ' act' : '');
+      tWood.textContent = woodLabel;
+      tWood.onclick = function () { activeColorChannel = 'wood'; renderColorBar(); };
+      colorBar.appendChild(tWood);
+
+      var tFab = document.createElement('button');
+      tFab.type = 'button';
+      tFab.className = 'lm2-ctab' + (activeColorChannel === 'chair' ? ' act' : '');
+      tFab.textContent = 'Sandalye Kumaşı';
+      tFab.onclick = function () { activeColorChannel = 'chair'; renderColorBar(); };
+      colorBar.appendChild(tFab);
+    } else {
+      var lbl = document.createElement('span');
+      lbl.style.cssText = 'font-size:11px;font-weight:700;color:#786B5E;margin-right:2px;white-space:nowrap;flex-shrink:0;';
+      lbl.textContent = 'Kumaş:';
+      colorBar.appendChild(lbl);
+    }
+
+    var palette = (IS_DINING_SET_PAGE && activeColorChannel === 'wood') ? WOOD_COLORS : FABRIC_COLORS;
+    var currentHex = (IS_DINING_SET_PAGE && activeColorChannel === 'wood') ? activeWoodHex : activeFabricHex;
+    var currentObj = palette.find(function (x) { return x.hex === currentHex; }) || palette[0];
+
+    palette.forEach(function (c) {
+      var sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'lm2-swatch' + (c.hex === 'ORIG' ? ' orig' : '') + (c.hex === currentHex ? ' act' : '');
+      if (c.hex !== 'ORIG') sw.style.background = c.hex;
+      sw.title = c.name;
+      sw.onclick = function () {
+        if (IS_DINING_SET_PAGE && activeColorChannel === 'wood') {
+          activeWoodHex = c.hex;
+          applyFabricColor(c.hex, 'wood');
+        } else if (IS_DINING_SET_PAGE) {
+          activeFabricHex = c.hex;
+          applyFabricColor(c.hex, 'chair');
+        } else {
+          activeFabricHex = c.hex;
+          activeColorHex = c.hex;
+          applyFabricColor(c.hex, 'sofa');
+        }
+        renderColorBar();
+      };
+      colorBar.appendChild(sw);
+    });
+
+    var nameTag = document.createElement('span');
+    nameTag.className = 'lm2-cname';
+    nameTag.textContent = currentObj.name;
+    colorBar.appendChild(nameTag);
+  }
+  renderColorBar();
 
   // Tab switching
   modal.querySelectorAll('.lm2-tab').forEach(function (t) {
@@ -708,7 +774,7 @@
   var threeAPI = { select: function () {}, rotate: function () {}, reset: function () {}, color: function () {}, exportAR: function () {} };
 
   function selectThreePiece(id) { threeAPI.select(id); }
-  function applyFabricColor(hex) { threeAPI.color(hex); }
+  function applyFabricColor(hex, channel) { threeAPI.color(hex, channel); }
 
   async function initThreeStudio() {
     if (threeInited) return;
@@ -960,17 +1026,33 @@
         updateRing();
       };
 
-      threeAPI.color = function (hex) {
-        var targetCol = new THREE.Color(hex);
+      threeAPI.color = function (hex, channel) {
+        var mode = channel || (IS_DINING_SET_PAGE ? 'wood' : 'sofa');
+        var isOrig = (hex === 'ORIG');
+        var targetCol = isOrig ? null : new THREE.Color(hex);
         Object.keys(pieceMap).forEach(function (id) {
-          if (id === 'table') return; // keep coffee table travertine/wood
+          if (id === 'table') return;
+          if (mode === 'wood' && id !== 'dmasa' && id !== 'dkonsol') return;
+          if (mode === 'chair' && id.indexOf('ds') !== 0) return;
           pieceMap[id].traverse(function (ch) {
             if (ch.isMesh && ch.material && ch.material.color) {
+              var origHex = (typeof ch.userData.origColor === 'number') ? ch.userData.origColor : 0xffffff;
+              if (isOrig) {
+                ch.material.color.setHex(origHex);
+                return;
+              }
               var hsl = {};
-              new THREE.Color(ch.userData.origColor || 0xffffff).getHSL(hsl);
-              // Recolor light/fabric meshes, keep dark wood legs intact
-              if (hsl.l > 0.35) {
-                ch.material.color.copy(targetCol);
+              new THREE.Color(origHex).getHSL(hsl);
+              if (mode === 'wood') {
+                // Recolor dining table & console surfaces in sync, keeping dark/metallic mirror & leg accents natural
+                if (hsl.l > 0.20) {
+                  ch.material.color.copy(targetCol);
+                }
+              } else {
+                // Recolor chair/sofa upholstery meshes while keeping dark wood legs intact
+                if (hsl.l > 0.30) {
+                  ch.material.color.copy(targetCol);
+                }
               }
             }
           });

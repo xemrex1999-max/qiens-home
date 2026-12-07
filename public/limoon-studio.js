@@ -1124,16 +1124,18 @@
 
   function attach3DButton() {
     if (document.getElementById('limoon-3d-btn-wrapper')) return;
-    var wa = document.querySelector("a[href*='wa.me'], .wd-single-add-cart, .single_add_to_cart_button");
+    if (!document.body || !document.body.classList.contains('single-product')) return;
+    if (!IS_DINING_SET_PAGE && !IS_SOFA_SET_PAGE) return;
+    var wa = document.querySelector(".summary a[href*='wa.me'], .entry-summary a[href*='wa.me'], .product-image-summary a[href*='wa.me'], .summary .wd-single-add-cart, .summary .single_add_to_cart_button");
     if (!wa) return;
     var w = document.createElement('div');
     w.id = 'limoon-3d-btn-wrapper';
     w.style.cssText = 'margin-top:10px;margin-bottom:14px;width:100%;clear:both;';
     w.innerHTML =
       '<button type="button" id="limoon-trigger-3d" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 20px;background:#1C1917;color:#FFF;border:1.5px solid #D4A017;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.1);transition:all .2s;">' +
-        '<span style="font-size:17px;">🧊</span>' +
-        '<span>3D İncele &amp; Odanda Gör (AR)</span>' +
-        '<span style="padding:2px 7px;background:#D4A017;color:#FFF;font-size:10px;font-weight:800;border-radius:4px;">1:1</span>' +
+        '<span style="font-size:17px;">✨</span>' +
+        '<span>3D Canlı Deneyim — Odanda Gör</span>' +
+        '<span style="padding:2px 7px;background:#D4A017;color:#1C1917;font-size:10px;font-weight:800;border-radius:4px;">3D</span>' +
       '</button>';
     if (wa.nextSibling) wa.parentNode.insertBefore(w, wa.nextSibling);
     else wa.parentNode.appendChild(w);
@@ -1196,34 +1198,30 @@
 
     if (s.indexOf('başka') !== -1 || s.indexOf('baska') !== -1 || s.indexOf('neler var') !== -1 || s.indexOf('liste') !== -1 || s.indexOf('yardım') !== -1 || s.indexOf('yardim') !== -1 || s.indexOf('menu') !== -1 || s.indexOf('menü') !== -1) {
       return '<strong>Limoon Home Koleksiyonlarımız:</strong><br>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/koltuk-takimi/">🛋️ Koltuk Takımları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/kose-koltuk/">🛋️ Köşe Koltuklar →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yemek-odasi-takimi/">🍽️ Yemek Odaları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yatak-odasi-takimlari/">🛏️ Yatak Odaları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/tv-unitesi/">📺 TV Üniteleri →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/kampanyalar/">🔥 Kampanyalar →</a>';
+        '<a class="lm2-link-chip" href="/urun-kategori/koltuk-takimi/">🛋️ Koltuk Takımları →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/kose-koltuk/">🛋️ Köşe Koltuklar →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/yemek-odasi-takimi/">🍽️ Yemek Odaları →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/mutfak-masalari/">🪑 Masa Takımları →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/yatak-odasi-takimlari/">🛏️ Yatak Odaları →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/tv-unitesi/">📺 TV Üniteleri →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/kampanyalar/">◆ Kampanyalar →</a>';
     }
     if (s.indexOf('düğün') !== -1 || s.indexOf('dugun') !== -1 || s.indexOf('paket') !== -1 || s.indexOf('çeyiz') !== -1 || s.indexOf('ceyiz') !== -1) {
-      return '<strong>💍 Komple Düğün Paketleri:</strong><br>Koltuk Takımı + Yatak Odası + Yemek Odası 3\'lü kombinasyonlarında İnegöl fabrika çıkışı özel paket indirimi, ücretsiz renk/kumaş seçimi ve 81 ile ücretsiz kurulum sunuyoruz!<br>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/kampanyalar/">🔥 Kampanyalı Setleri Gör →</a>' + waBtn;
+      return '<strong>💍 Komple Düğün Paketleri:</strong><br>Koltuk Takımı + Yatak Odası + Yemek Odası 3\'lü kombinasyonlarında İnegöl fabrika çıkışı özel paket avantajı sunuyoruz.<br>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/kampanyalar/">◆ Kampanyalı Setleri Gör →</a>' + waBtn;
     }
     if (s.indexOf('yatak') !== -1 || s.indexOf('gardırop') !== -1 || s.indexOf('gardirop') !== -1 || s.indexOf('baza') !== -1 || s.indexOf('karyola') !== -1 || s.indexOf('şifonyer') !== -1) {
       return '<strong>🛏️ Yatak Odası Koleksiyonu:</strong><br>Sürgülü/kapaklı gardırop, bazalı karyola, şifonyer ve komodin takımları 1. sınıf MDF lake ve doğal ahşap kaplama ile odanıza özel ölçüde üretilir.<br>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yatak-odasi-takimlari/">Tüm Yatak Odaları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yatak-odasi-takimlari/dolap/">Dolaplar →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yatak-odasi-takimlari/karyola/">Karyolalar →</a>' + waBtn;
+        '<a class="lm2-link-chip" href="/urun-kategori/yatak-odasi-takimlari/">Tüm Yatak Odaları →</a>' + waBtn;
     }
     if (s.indexOf('yemek') !== -1 || s.indexOf('masa') !== -1 || s.indexOf('konsol') !== -1 || s.indexOf('sandalye') !== -1) {
-      return '<strong>🍽️ Yemek Odası Koleksiyonu:</strong><br>Açılır/sabit traverten ve ahşap yemek masaları, aynalı konsol ve 6 adet silinebilir buklet/kadife sandalye seçenekleriyle üretilir.<br>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yemek-odasi-takimi/">Tüm Yemek Odaları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yemek-odasi-takimi/yemek-masasi/">Yemek Masaları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yemek-odasi-takimi/konsol/">Konsollar →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/yemek-odasi-takimi/sandalye/">Sandalyeler →</a>' + waBtn;
+      return '<strong>🍽️ Yemek Odası &amp; Masa Koleksiyonu:</strong><br>Açılır/sabit traverten ve ahşap yemek masaları, aynalı konsol ve silinebilir kumaş sandalye seçenekleriyle üretilir.<br>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/yemek-odasi-takimi/">Yemek Odaları →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/mutfak-masalari/">Masa Takımları →</a>' + waBtn;
     }
     if (s.indexOf('tv') !== -1 || s.indexOf('ünite') !== -1 || s.indexOf('unite') !== -1 || s.indexOf('sehpa') !== -1) {
-      return '<strong>📺 TV Üniteleri &amp; Sehpalar:</strong><br>Modern salonlara özel lake ve doğal ahşap TV üniteleri ile orta/yan sehpalar.<br>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/tv-unitesi/">Tüm TV Üniteleri →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/tamamlayici-urunler/">Tamamlayıcı Ürünler →</a>' + waBtn;
+      return '<strong>📺 TV Üniteleri &amp; Sehpalar:</strong><br>Modern salonlara özel lake ve doğal ahşap TV üniteleri.<br>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/tv-unitesi/">Tüm TV Üniteleri →</a>' + waBtn;
     }
     if (s.indexOf('taksit') !== -1 || s.indexOf('ödeme') !== -1 || s.indexOf('odeme') !== -1 || s.indexOf('kart') !== -1 || s.indexOf('havale') !== -1 || s.indexOf('kupon') !== -1) {
       return '<strong>💳 Taksit ve Ödeme Seçenekleri:</strong><br>• Tüm kredi kartlarına avantajlı <strong>taksit imkânı</strong><br>• Havale / EFT ödemelerinde ekstra fabrika nakit indirimi<br>• 256-bit SSL ve 3D Secure ile %100 güvenli ödeme.' + waBtn;
@@ -1236,13 +1234,13 @@
       return '<strong>📍 Limoon Home &amp; Living Showroom:</strong><br>• <strong>Adres:</strong> Wobilimoda Mobilya AVM, No: 85, İnegöl / Bursa<br>• <strong>Tel &amp; WhatsApp:</strong> +90 533 485 22 16<br>• <strong>E-posta:</strong> info@limoonhome.com<br>• <strong>Saatler:</strong> Pzt–Cmt 09:00–19:00 | Pazar 10:00–18:00' + waBtn;
     }
     if (s.indexOf('teslim') !== -1 || s.indexOf('kurulum') !== -1 || s.indexOf('kargo') !== -1 || s.indexOf('nakliye') !== -1 || s.indexOf('avrupa') !== -1 || s.indexOf('garanti') !== -1 || s.indexOf('iade') !== -1) {
-      return '<strong>🚚 Teslimat, Kurulum &amp; Garanti:</strong><br>• Stok ürünlerde <strong>7–14 iş günü</strong>, özel üretimde <strong>15–25 iş günü</strong> teslimat<br>• Türkiye\'nin 81 iline özel mobilya nakliyesiyle <strong>katınıza kadar taşıma ve ücretsiz kurulum</strong><br>• Tüm Avrupa\'ya gümrük dahil sigortalı kapı teslim ihracat<br>• <strong>2 Yıl Limoon Home Fabrika Garantisi</strong>.' + waBtn;
+      return '<strong>🚚 Teslimat, Kurulum &amp; Garanti:</strong><br>• Türkiye\'nin 81 iline özel mobilya nakliyesiyle profesyonel taşıma ve kurulum<br>• Tüm Avrupa\'ya sigortalı kapı teslim ihracat<br>• <strong>2 Yıl Limoon Home Fabrika Garantisi</strong>.' + waBtn;
     }
     if (s.indexOf('ölçü') !== -1 || s.indexOf('olcu') !== -1 || s.indexOf('ebat') !== -1 || s.indexOf('boyut') !== -1 || s.indexOf('cm') !== -1 || s.indexOf('koltuk') !== -1 || s.indexOf('bonbon') !== -1 || s.indexOf('arden') !== -1) {
       return '<strong>🛋️ Koltuk Takımları &amp; Standart Ölçüler:</strong><br>• 3\'lü: <strong>235×95 cm</strong> • 2\'li: <strong>185×95 cm</strong> • Berjer: <strong>82×85 cm</strong><br>1. sınıf fırınlanmış gürgen iskelet, odanıza özel ölçü üretimi.<br>' +
-        '<a class="lm2-link-chip" href="/index.php/urun-kategori/koltuk-takimi/">Tüm Koltuk Takımları →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun/bonbon-koltuk-takimi/">Bonbon Koltuk →</a>' +
-        '<a class="lm2-link-chip" href="/index.php/urun/arden-koltuk-takimi/">Arden Koltuk →</a>' +
+        '<a class="lm2-link-chip" href="/urun-kategori/koltuk-takimi/">Tüm Koltuk Takımları →</a>' +
+        '<a class="lm2-link-chip" href="/urun/bonbon-koltuk-takimi/">Bonbon Koltuk →</a>' +
+        '<a class="lm2-link-chip" href="/urun/arden-koltuk-takimi/">Arden Koltuk →</a>' +
         '<a class="lm2-link-chip" href="/index.php/urun-kategori/kose-koltuk/">Köşe Koltuklar →</a>' + waBtn;
     }
     if (s.indexOf('renk') !== -1 || s.indexOf('kumaş') !== -1 || s.indexOf('kumas') !== -1 || s.indexOf('kartela') !== -1) {

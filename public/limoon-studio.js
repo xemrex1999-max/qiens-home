@@ -1126,7 +1126,8 @@
     if (document.getElementById('limoon-3d-btn-wrapper')) return;
     if (!document.body || !document.body.classList.contains('single-product')) return;
     if (!IS_DINING_SET_PAGE && !IS_SOFA_SET_PAGE) return;
-    var wa = document.querySelector(".summary a[href*='wa.me'], .entry-summary a[href*='wa.me'], .product-image-summary a[href*='wa.me'], .summary .wd-single-add-cart, .summary .single_add_to_cart_button");
+    var scope = document.querySelector('.site-content, .main-page-wrapper, main') || document.body;
+    var wa = scope.querySelector("a[href*='wa.me']:not(.lm-float-wa):not(.lm-top-wa-link), .wd-single-add-cart, .single_add_to_cart_button");
     if (!wa) return;
     var w = document.createElement('div');
     w.id = 'limoon-3d-btn-wrapper';

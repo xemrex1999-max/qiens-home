@@ -12,6 +12,8 @@ import ShowroomRoomPlanner from '@/components/showroom/ShowroomRoomPlanner';
 import EuropeExportAndB2B from '@/components/shared/EuropeExportAndB2B';
 import AIRoomVisualizer from '@/components/shared/AIRoomVisualizer';
 import ProductAdvancedTools from '@/components/shared/ProductAdvancedTools';
+import DemoMotionShowcase from '@/components/demo/DemoMotionShowcase';
+import Gallery3DStudio from '@/components/demo/Gallery3DStudio';
 import { cn } from '@/lib/utils';
 
 type Lang = 'TR' | 'EN' | 'DE';
@@ -141,11 +143,32 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
     };
   }, [baseTheme, customFirma]);
 
+  const layoutKey = theme.layoutKey || theme.slug;
+  const storeAddress = theme.address || 'Mahmudiye Mah. İnegöl, Bursa';
+  const storeCity = theme.city || 'İnegöl / Bursa';
+  const storePhone = theme.phoneDisplay || '+90 507 756 78 87';
+
   const orderedProducts = useMemo(() => {
-    const order = THEME_PRODUCT_ORDER[theme.slug];
-    if (!order) return SHARED_DEMO_PRODUCTS;
-    return [...SHARED_DEMO_PRODUCTS].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  }, [theme.slug]);
+    const order = THEME_PRODUCT_ORDER[layoutKey];
+    const baseList = order
+      ? [...SHARED_DEMO_PRODUCTS].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+      : SHARED_DEMO_PRODUCTS;
+    if (theme.customPhotos && theme.customPhotos.length > 0) {
+      return baseList.map((p, idx) =>
+        idx < theme.customPhotos!.length
+          ? { ...p, image: theme.customPhotos![idx], hoverImage: theme.customPhotos![(idx + 1) % theme.customPhotos!.length] }
+          : p
+      );
+    }
+    return baseList;
+  }, [layoutKey, theme.customPhotos]);
+
+  const [activePage, setActivePage] = useState<'home' | 'catalog' | 'studio3d' | 'about'>('home');
+  const goToPage = (p: 'home' | 'catalog' | 'studio3d' | 'about') => {
+    setActivePage(p);
+    setMobileMenuOpen(false);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const [lang, setLang] = useState<Lang>('TR');
   const [activeCat, setActiveCat] = useState<string>('Tümü');
@@ -297,6 +320,10 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       setShowroomProduct(p);
       setShowroomColor(p.colors[0].name);
     }
+    if (tab === '3d') {
+      goToPage('studio3d');
+      return;
+    }
     if (tab === '3d' && theme.showroomPlacement === 'modal') {
       setShowroomModalOpen(true);
       return;
@@ -313,44 +340,84 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       className="min-h-screen w-full transition-colors duration-300"
       style={{ backgroundColor: theme.bgPage, color: theme.textPrimary }}
     >
-      {/* 0. SUBTLE TOP DEMO SWITCHER */}
-      <div className="w-full bg-[#0b0b0e] text-neutral-400 text-[11px] border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-4 flex-shrink-0">
-            <Link href="/ajans" className="text-neutral-200 hover:text-white font-medium whitespace-nowrap">
-              ← Ajans
-            </Link>
-            <Link href="/vitrin" className="hover:text-white whitespace-nowrap">
-              Vitrin
-            </Link>
-          </div>
-          <div className="flex items-center gap-4 flex-shrink-0">
-            {DEMO_THEME_LIST.map((item) => {
-              const active = item.slug === theme.slug;
-              return (
-                <Link
-                  key={item.slug}
-                  href={customFirma ? `/demo/${item.slug}?firma=${encodeURIComponent(customFirma)}` : `/demo/${item.slug}`}
-                  className={cn(
-                    'transition-colors whitespace-nowrap py-1 border-b-2',
-                    active ? 'text-white font-semibold' : 'border-transparent hover:text-neutral-200'
-                  )}
-                  style={active ? { borderColor: item.accentHex } : undefined}
-                >
-                  {item.brandName}
-                </Link>
-              );
-            })}
+      {/* 0. SUBTLE TOP DEMO SWITCHER OR PERSONALIZED CLIENT DEMO BANNER */}
+      {theme.isClientDemo ? (
+        <div className="w-full bg-[#111111] text-stone-200 text-[11px] border-b border-[#C5A46D]/40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {theme.logoImage ? (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-6 h-6 rounded-full object-cover border border-white/25 flex-shrink-0 bg-white" />
+              ) : (
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#C5A46D] text-[#111111] text-[10px] font-extrabold flex-shrink-0">
+                  {theme.monogram || 'EW'}
+                </span>
+              )}
+              <span className="truncate">
+                <strong className="text-[#E5CFA2]">{theme.brandName}</strong> ({storeCity}) için{' '}
+                <strong>EMRE WEB STUDIO</strong> tarafından özel hazırlanan canlı web &amp; 3D önizleme
+                {theme.instagramHandle ? ` · ${theme.instagramHandle}` : ''}
+                {theme.googleRating ? ` · Google ${theme.googleRating} ★` : ''}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <Link
+                href="/vitrin"
+                className="px-2.5 py-1 rounded-full border border-white/20 text-stone-200 hover:text-white text-[10.5px] font-semibold whitespace-nowrap"
+              >
+                ← Vitrin
+              </Link>
+              <a
+                href={`https://wa.me/905314602597?text=${encodeURIComponent(
+                  `Merhaba Emre Bey, ${theme.brandName} için hazırladığınız canlı 3D web sitesi demosunu inceledim. Detayları görüşmek istiyorum.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1 rounded-full bg-[#C5A46D] hover:bg-[#d8b87f] text-[#111111] text-[10.5px] font-extrabold whitespace-nowrap transition-colors"
+              >
+                Bu Siteyi 24 Saatte Devral →
+              </a>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="w-full bg-[#0b0b0e] text-neutral-400 text-[11px] border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-4 flex-shrink-0">
+              <Link href="/ajans" className="text-neutral-200 hover:text-white font-medium whitespace-nowrap">
+                ← Ajans
+              </Link>
+              <Link href="/vitrin" className="hover:text-white whitespace-nowrap">
+                Vitrin
+              </Link>
+            </div>
+            <div className="flex items-center gap-4 flex-shrink-0">
+              {DEMO_THEME_LIST.map((item) => {
+                const active = item.slug === theme.slug;
+                return (
+                  <Link
+                    key={item.slug}
+                    href={customFirma ? `/demo/${item.slug}?firma=${encodeURIComponent(customFirma)}` : `/demo/${item.slug}`}
+                    className={cn(
+                      'transition-colors whitespace-nowrap py-1 border-b-2',
+                      active ? 'text-white font-semibold' : 'border-transparent hover:text-neutral-200'
+                    )}
+                    style={active ? { borderColor: item.accentHex } : undefined}
+                  >
+                    {item.brandName}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ===================================================================== */}
       {/* 1. FIVE COMPLETELY DISTINCT HEADERS                                   */}
       {/* ===================================================================== */}
 
       {/* HEADER 1: AURA LUXE — Centered Luxury Monogram Split Nav */}
-      {theme.slug === 'aura-luxe' && (
+      {layoutKey === 'aura-luxe' && (
         <header className="sticky top-0 z-40 bg-[#111114]/92 backdrop-blur-md border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[76px] grid grid-cols-3 items-center">
             <nav className="hidden md:flex items-center gap-7 text-xs uppercase tracking-[0.18em] text-neutral-300">
@@ -363,13 +430,18 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                 <Menu size={18} />
               </button>
             </div>
-            <a href="#hero" className="text-center">
-              <div className="text-lg sm:text-xl font-serif tracking-[0.28em] text-white">{theme.brandName}</div>
-              <div className="text-[9px] uppercase tracking-[0.35em] mt-0.5" style={{ color: theme.accentHex }}>ATELIER İNEGÖL</div>
+            <a href="#hero" className="flex items-center justify-center gap-2.5 text-center">
+              {theme.logoImage && (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-10 h-10 rounded-full object-cover border border-white/20 bg-white flex-shrink-0" />
+              )}
+              <div>
+                <div className="text-base sm:text-xl font-serif tracking-[0.22em] text-white">{theme.brandName}</div>
+                <div className="text-[9px] uppercase tracking-[0.28em] mt-0.5" style={{ color: theme.accentHex }}>{storeCity}</div>
+              </div>
             </a>
             <div className="flex items-center justify-end gap-4">
-              <button type="button" onClick={() => jumpToStudio('export')} className="hidden md:inline text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white cursor-pointer">
-                {t.navExport}
+              <button type="button" onClick={() => goToPage('about')} className="hidden md:inline text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white cursor-pointer">
+                {t.navContact}
               </button>
               <div className="hidden sm:flex items-center gap-1 text-[10px] tracking-widest">
                 {(['TR', 'EN', 'DE'] as Lang[]).map(c => (
@@ -388,17 +460,20 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* HEADER 2: NORDİKA — Airy Scandinavian Clean Left Logo + Pill Cart */}
-      {theme.slug === 'nordika' && (
-        <header className="sticky top-0 z-40 bg-[#f8f7f4]/95 backdrop-blur-md border-b border-stone-200/80">
+      {layoutKey === 'nordika' && (
+        <header className="sticky top-0 z-40 backdrop-blur-md border-b border-stone-200/80" style={{ backgroundColor: `${theme.bgPage}F2` }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-6">
-            <a href="#hero" className="text-xl font-semibold tracking-tight text-[#1d1c1a]">
-              {theme.brandName.toLowerCase()}<span style={{ color: theme.accentHex }}>.</span>
+            <a href="#hero" className="flex items-center gap-2.5 text-lg sm:text-xl font-semibold tracking-tight" style={{ color: theme.textPrimary }}>
+              {theme.logoImage && (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-10 h-10 rounded-full object-cover border border-stone-300 bg-white flex-shrink-0" />
+              )}
+              <span>{theme.brandName}<span style={{ color: theme.accentHex }}>.</span></span>
             </a>
             <nav className="hidden md:flex items-center gap-2 bg-[#efede7] px-2 py-1.5 rounded-full text-xs font-medium text-[#54514b]">
               <a href="#catalog" className="px-4 py-1.5 rounded-full hover:bg-white transition-colors">{t.navCatalog}</a>
               <button type="button" onClick={() => jumpToStudio('3d')} className="px-4 py-1.5 rounded-full hover:bg-white transition-colors cursor-pointer">{t.navShowroom}</button>
               <a href="#reviews" className="px-4 py-1.5 rounded-full hover:bg-white transition-colors">{t.navReviews}</a>
-              <button type="button" onClick={() => jumpToStudio('export')} className="px-4 py-1.5 rounded-full hover:bg-white transition-colors cursor-pointer">{t.navExport}</button>
+              <button type="button" onClick={() => goToPage('about')} className="px-4 py-1.5 rounded-full hover:bg-white transition-colors cursor-pointer">{t.navContact}</button>
             </nav>
             <div className="flex items-center gap-2.5">
               <div className="hidden sm:flex items-center text-[11px] font-medium text-stone-500 gap-1">
@@ -422,21 +497,25 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </header>
       )}
 
-      {/* HEADER 3: VELVET & CO. — Deep Emerald Editorial Boutique Header */}
-      {theme.slug === 'velvet-co' && (
-        <header className="sticky top-0 z-40 bg-[#101d18]/94 backdrop-blur-md border-b border-emerald-900/60">
+      {/* HEADER 3: VELVET & CO. — Architectural Dark Editorial Header */}
+      {layoutKey === 'velvet-co' && (
+        <header className="sticky top-0 z-40 backdrop-blur-md border-b border-white/10" style={{ backgroundColor: `${theme.bgPage}F2` }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[74px] flex items-center justify-between gap-4">
             <a href="#hero" className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-full border flex items-center justify-center font-serif italic text-sm" style={{ borderColor: theme.accentHex, color: theme.accentHex }}>
-                {theme.brandName.charAt(0)}
-              </span>
+              {theme.logoImage ? (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-10 h-10 rounded-full object-cover border bg-black flex-shrink-0" style={{ borderColor: theme.accentHex }} />
+              ) : (
+                <span className="w-8 h-8 rounded-full border flex items-center justify-center font-serif italic text-sm" style={{ borderColor: theme.accentHex, color: theme.accentHex }}>
+                  {theme.brandName.charAt(0)}
+                </span>
+              )}
               <span className="text-lg font-serif italic tracking-wide text-[#f4f1ea]">{theme.brandName}</span>
             </a>
             <nav className="hidden md:flex items-center gap-8 text-xs tracking-[0.14em] uppercase text-[#a2b5ac]">
               <a href="#catalog" className="hover:text-[#d5be87] transition-colors">{t.navCatalog}</a>
               <button type="button" onClick={() => jumpToStudio('3d')} className="hover:text-[#d5be87] cursor-pointer">{t.navShowroom}</button>
               <a href="#reviews" className="hover:text-[#d5be87] transition-colors">{t.navReviews}</a>
-              <button type="button" onClick={() => jumpToStudio('export')} className="hover:text-[#d5be87] cursor-pointer">{t.navExport}</button>
+              <button type="button" onClick={() => goToPage('about')} className="hover:text-[#d5be87] cursor-pointer">{t.navContact}</button>
             </nav>
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex items-center gap-1 text-[11px] text-[#a2b5ac]">
@@ -457,20 +536,23 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* HEADER 4: SARAYLI HOME — Classic 2-Tier Ivory Showroom Header */}
-      {theme.slug === 'sarayli' && (
+      {layoutKey === 'sarayli' && (
         <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200">
           <div className="bg-[#f2ede4] text-[#6d5c42] text-center py-1.5 px-4 text-[11px] font-medium tracking-wide border-b border-stone-200/70">
             Türkiye Geneli Ücretsiz Kurulum • 12 Aya Varan Taksit • Avrupa Kapı Teslim
           </div>
           <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="#hero" className="text-lg sm:text-xl font-serif font-medium tracking-[0.16em] text-[#241e18]">
-              {theme.brandName}
+            <a href="#hero" className="flex items-center gap-2.5 text-lg sm:text-xl font-serif font-medium tracking-[0.14em]" style={{ color: theme.textPrimary }}>
+              {theme.logoImage && (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-10 h-10 rounded-full object-cover border border-stone-200 bg-white flex-shrink-0" />
+              )}
+              <span>{theme.brandName}</span>
             </a>
             <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#695f54]">
               <a href="#catalog" className="hover:text-[#9f7a34] transition-colors">{t.navCatalog}</a>
               <button type="button" onClick={() => jumpToStudio('3d')} className="hover:text-[#9f7a34] cursor-pointer">{t.navShowroom}</button>
               <a href="#reviews" className="hover:text-[#9f7a34] transition-colors">{t.navReviews}</a>
-              <button type="button" onClick={() => jumpToStudio('export')} className="hover:text-[#9f7a34] cursor-pointer">{t.navExport}</button>
+              <button type="button" onClick={() => goToPage('about')} className="hover:text-[#9f7a34] cursor-pointer">{t.navContact}</button>
               <a href="#footer" className="hover:text-[#9f7a34] transition-colors">{t.navContact}</a>
             </nav>
             <div className="flex items-center gap-2.5">
@@ -491,31 +573,41 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </header>
       )}
 
-      {/* HEADER 5: MODA LİNE — Floating White Pill Navbar */}
-      {theme.slug === 'modaline' && (
+      {/* HEADER 5: MODA LİNE / WOW — Floating Luxury Pill Navbar (Dark/Light Aware) */}
+      {layoutKey === 'modaline' && (
         <div className="sticky top-2 z-40 px-3 sm:px-6 pt-2">
-          <header className="max-w-6xl mx-auto rounded-full bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-sm px-5 sm:px-7 h-14 flex items-center justify-between gap-4">
-            <a href="#hero" className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: theme.accentHex }} />
-              <span className="text-sm sm:text-base font-bold tracking-tight text-[#291f1a]">{theme.brandName}</span>
+          <header
+            className="max-w-6xl mx-auto rounded-full backdrop-blur-md border shadow-lg px-5 sm:px-7 h-15 flex items-center justify-between gap-4"
+            style={{
+              backgroundColor: theme.isDark ? 'rgba(20,18,16,0.92)' : 'rgba(255,255,255,0.95)',
+              borderColor: theme.isDark ? 'rgba(212,175,90,0.32)' : 'rgba(214,211,209,0.9)',
+            }}
+          >
+            <a href="#hero" className="flex items-center gap-2.5">
+              {theme.logoImage ? (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-9 h-9 rounded-full object-cover border border-amber-500/40 bg-black flex-shrink-0" />
+              ) : (
+                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: theme.accentHex }} />
+              )}
+              <span className={cn('text-sm sm:text-base font-bold tracking-[0.14em]', theme.fontStyle === 'serif' && 'font-serif')} style={{ color: theme.textPrimary }}>{theme.brandName}</span>
             </a>
-            <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#6e5c52]">
-              <a href="#catalog" className="hover:text-[#b5583a] transition-colors">{t.navCatalog}</a>
-              <button type="button" onClick={() => jumpToStudio('3d')} className="hover:text-[#b5583a] cursor-pointer">{t.navShowroom}</button>
-              <a href="#reviews" className="hover:text-[#b5583a] transition-colors">{t.navReviews}</a>
-              <button type="button" onClick={() => jumpToStudio('export')} className="hover:text-[#b5583a] cursor-pointer">{t.navExport}</button>
+            <nav className="hidden md:flex items-center gap-7 text-xs font-medium" style={{ color: theme.textMuted }}>
+              <button type="button" onClick={() => goToPage('catalog')} className="hover:opacity-100 opacity-85 transition-opacity cursor-pointer">{t.navCatalog}</button>
+              <button type="button" onClick={() => goToPage('studio3d')} className="hover:opacity-100 opacity-85 cursor-pointer">{t.navShowroom}</button>
+              <a href="#reviews" className="hover:opacity-100 opacity-85 transition-opacity">{t.navReviews}</a>
+              <button type="button" onClick={() => goToPage('about')} className="hover:opacity-100 opacity-85 cursor-pointer">{t.navContact}</button>
             </nav>
             <div className="flex items-center gap-2">
-              <div className="hidden sm:flex items-center text-[11px] gap-1 text-stone-500">
+              <div className="hidden sm:flex items-center text-[11px] gap-1" style={{ color: theme.textMuted }}>
                 {(['TR', 'EN', 'DE'] as Lang[]).map(c => (
-                  <button key={c} type="button" onClick={() => setLang(c)} className={cn('px-1.5 py-0.5 rounded-full cursor-pointer', lang === c ? 'bg-[#f2e8dd] text-[#b5583a] font-semibold' : '')}>{c}</button>
+                  <button key={c} type="button" onClick={() => setLang(c)} className="px-1.5 py-0.5 rounded-full cursor-pointer font-semibold" style={lang === c ? { backgroundColor: theme.accentHex, color: theme.accentTextHex } : undefined}>{c}</button>
                 ))}
               </div>
-              <button type="button" onClick={() => { setCheckoutStep('cart'); setCartOpen(true); }} className="relative p-2 rounded-full text-white cursor-pointer" style={{ backgroundColor: theme.accentHex }}>
+              <button type="button" onClick={() => { setCheckoutStep('cart'); setCartOpen(true); }} className="relative p-2 rounded-full cursor-pointer" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
                 <ShoppingBag size={14} />
-                {cartCount > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#291f1a] text-white text-[9px] font-bold flex items-center justify-center">{cartCount}</span>}
+                {cartCount > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-white text-black text-[9px] font-bold flex items-center justify-center">{cartCount}</span>}
               </button>
-              <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-1.5 rounded-full border border-stone-200">
+              <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-1.5 rounded-full border" style={{ borderColor: theme.isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)', color: theme.textPrimary }}>
                 <Menu size={16} />
               </button>
             </div>
@@ -528,15 +620,225 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
           <a href="#catalog" onClick={() => setMobileMenuOpen(false)}>{t.navCatalog}</a>
           <button type="button" onClick={() => { setMobileMenuOpen(false); jumpToStudio('3d'); }} className="text-left">{t.navShowroom}</button>
           <a href="#reviews" onClick={() => setMobileMenuOpen(false)}>{t.navReviews}</a>
-          <button type="button" onClick={() => { setMobileMenuOpen(false); jumpToStudio('export'); }} className="text-left">{t.navExport}</button>
+          <button type="button" onClick={() => { setMobileMenuOpen(false); goToPage('about'); }} className="text-left">{t.navContact}</button>
         </div>
       )}
 
       {/* ===================================================================== */}
-      {/* 2. FIVE DISTINCT HERO BANNERS                                         */}
+      {/* 1B. MULTI-PAGE NAVIGATION BAR (Ana Sayfa | Koleksiyon | 3D | İletişim) */}
       {/* ===================================================================== */}
+      <div
+        className="w-full border-b"
+        style={{
+          backgroundColor: theme.isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
+          borderColor: theme.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center justify-center sm:justify-between gap-3 overflow-x-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {[
+              { id: 'home', label: 'Ana Sayfa' },
+              { id: 'catalog', label: layoutKey === 'nordika' || layoutKey === 'aura-luxe' ? 'Katalog' : layoutKey === 'velvet-co' ? 'Projeler & Ölçü' : 'Koleksiyon' },
+              { id: 'studio3d', label: '✨ 3D Stüdyo' },
+              { id: 'about', label: 'Hakkımızda & İletişim' },
+            ].map((pg) => {
+              const isAct = activePage === pg.id;
+              return (
+                <button
+                  key={pg.id}
+                  type="button"
+                  onClick={() => goToPage(pg.id as any)}
+                  className="px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer"
+                  style={
+                    isAct
+                      ? { backgroundColor: theme.accentHex, color: theme.accentTextHex }
+                      : { color: theme.textMuted, backgroundColor: 'transparent' }
+                  }
+                >
+                  {pg.label}
+                </button>
+              );
+            })}
+          </div>
+          {theme.instagramHandle && (
+            <a
+              href={`https://instagram.com/${theme.instagramHandle.replace('@', '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold hover:underline"
+              style={{ color: theme.textMuted }}
+            >
+              Instagram: {theme.instagramHandle}
+            </a>
+          )}
+        </div>
+      </div>
 
-      {theme.slug === 'aura-luxe' && (
+      {/* ===================================================================== */}
+      {/* DEDICATED PAGE VIEWS: 3D STUDIO PAGE & ABOUT/CONTACT PAGE             */}
+      {/* ===================================================================== */}
+      {activePage === 'studio3d' && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.22em]" style={{ color: theme.accentHex }}>
+                {theme.brandName} · CANLI 3D &amp; PBR STÜDYO
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-serif font-bold" style={{ color: theme.textPrimary }}>
+                Mermer, Ahşap ve Pera Kumaşları Canlı Deneyimleyin
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => goToPage('catalog')}
+              className="px-4 py-2 rounded-full border text-xs font-bold cursor-pointer"
+              style={{ borderColor: theme.accentHex, color: theme.accentHex }}
+            >
+              ← Kataloğa Dön
+            </button>
+          </div>
+          <Gallery3DStudio theme={theme} />
+        </section>
+      )}
+
+      {activePage === 'about' && (
+        <section className="max-w-5xl mx-auto px-4 sm:px-8 py-12 space-y-8">
+          <div
+            className="rounded-[28px] border p-7 sm:p-10 space-y-6 shadow-xl"
+            style={{
+              backgroundColor: theme.bgCard,
+              borderColor: theme.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-4">
+              {theme.logoImage && (
+                <img src={theme.logoImage} alt={theme.brandName} className="w-16 h-16 rounded-full object-cover border border-stone-200 bg-white" />
+              )}
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.22em]" style={{ color: theme.accentHex }}>
+                  HAKKIMIZDA &amp; SHOWROOM İLETİŞİM
+                </div>
+                <h1 className="text-2xl sm:text-4xl font-serif font-bold mt-1" style={{ color: theme.textPrimary }}>
+                  {theme.brandName}
+                </h1>
+              </div>
+            </div>
+            <p className="text-sm sm:text-base leading-relaxed" style={{ color: theme.textMuted }}>
+              {theme.heroSubtitle}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="rounded-2xl p-4 border space-y-1" style={{ backgroundColor: theme.bgSurface, borderColor: theme.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }}>
+                <div className="text-[10.5px] font-extrabold uppercase tracking-widest" style={{ color: theme.accentHex }}>Showroom Adresi</div>
+                <div className="text-sm font-semibold" style={{ color: theme.textPrimary }}>{storeAddress}</div>
+                <div className="text-xs" style={{ color: theme.textMuted }}>{storeCity}</div>
+              </div>
+              <div className="rounded-2xl p-4 border space-y-1" style={{ backgroundColor: theme.bgSurface, borderColor: theme.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }}>
+                <div className="text-[10.5px] font-extrabold uppercase tracking-widest" style={{ color: theme.accentHex }}>Direkt İletişim &amp; WhatsApp</div>
+                <div className="text-sm font-semibold" style={{ color: theme.textPrimary }}>{storePhone}</div>
+                {theme.googleRating && (
+                  <div className="text-xs" style={{ color: theme.textMuted }}>Google Müşteri Puanı: ★ {theme.googleRating} ({theme.googleReviews} yorum)</div>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => openWhatsApp()}
+                className="px-6 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+                style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+              >
+                <MessageCircle size={15} /> WhatsApp&apos;tan Yazın
+              </button>
+              <button
+                type="button"
+                onClick={() => goToPage('studio3d')}
+                className="px-6 py-3 rounded-full border text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+                style={{ borderColor: theme.accentHex, color: theme.accentHex }}
+              >
+                <Box size={15} /> 3D Stüdyoyu Aç
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ===================================================================== */}
+      {/* EDITORIAL LOOKBOOK KATALOG VIEW (Velora & Bulut — Pure Luxury Katalog)*/}
+      {/* ===================================================================== */}
+      {activePage === 'catalog' && (layoutKey === 'nordika' || layoutKey === 'aura-luxe') && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5" style={{ borderColor: theme.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' }}>
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.24em]" style={{ color: theme.accentHex }}>
+                2027 EDİTORYAL KATALOG
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-serif font-light mt-1" style={{ color: theme.textPrimary }}>
+                {theme.brandName} Koleksiyon Kataloğu
+              </h1>
+            </div>
+            <button
+              type="button"
+              onClick={() => goToPage('studio3d')}
+              className="px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+              style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+            >
+              <Box size={14} /> Canlı 3D Stüdyoda Dene
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {orderedProducts.map((prod, idx) => (
+              <div
+                key={prod.id}
+                className="group rounded-[26px] overflow-hidden border transition-all hover:shadow-2xl"
+                style={{
+                  backgroundColor: theme.bgCard,
+                  borderColor: theme.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                }}
+              >
+                <div className="relative aspect-[4/3] overflow-hidden cursor-pointer" onClick={() => openProductDetail(prod)}>
+                  <img src={prod.image} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
+                    0{idx + 1} · {prod.category}
+                  </span>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="space-y-1.5">
+                    <h2 className="text-xl sm:text-2xl font-serif font-medium" style={{ color: theme.textPrimary }}>{prod.name}</h2>
+                    <p className="text-xs sm:text-sm leading-relaxed" style={{ color: theme.textMuted }}>{prod.description}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => goToPage('studio3d')}
+                      className="px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+                      style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+                    >
+                      <Box size={13} /> 3D &amp; Kumaş Dene
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openWhatsApp(prod)}
+                      className="px-5 py-2.5 rounded-full border text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
+                      style={{ borderColor: theme.isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.18)', color: theme.textPrimary }}
+                    >
+                      <MessageCircle size={13} /> Teklif Al
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ===================================================================== */}
+      {/* 2. FIVE DISTINCT HERO BANNERS (Visible on Home Page)                  */}
+      {/* ===================================================================== */}
+      {activePage === 'home' && (
+      <>
+
+      {layoutKey === 'aura-luxe' && (
         <section id="hero" className="relative min-h-[76vh] flex items-end">
           <img src={theme.heroImage} alt={theme.brandName} className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-[#111114]/45 to-transparent" />
@@ -560,7 +862,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </section>
       )}
 
-      {theme.slug === 'nordika' && (
+      {layoutKey === 'nordika' && (
         <section id="hero" className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-16">
           <div className="bg-[#efede7] rounded-[36px] p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-5">
@@ -589,7 +891,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </section>
       )}
 
-      {theme.slug === 'velvet-co' && (
+      {layoutKey === 'velvet-co' && (
         <section id="hero" className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div className="flex items-center gap-3">
@@ -617,7 +919,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </section>
       )}
 
-      {theme.slug === 'sarayli' && (
+      {layoutKey === 'sarayli' && (
         <section id="hero" className="py-14 sm:py-20 px-4 sm:px-8 border-b border-stone-200 bg-gradient-to-b from-[#f3eee5] to-[#faf8f4]">
           <div className="max-w-5xl mx-auto text-center space-y-5">
             <p className="text-xs uppercase tracking-[0.28em] font-medium" style={{ color: theme.accentHex }}>
@@ -654,49 +956,210 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </section>
       )}
 
-      {theme.slug === 'modaline' && (
+      {layoutKey === 'modaline' && (
         <section id="hero" className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-6">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-[#f2e8dd] text-xs font-semibold" style={{ color: theme.accentHex }}>
-              Yeni Sezon Lookbook
+            <span
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-[0.22em] border"
+              style={{
+                backgroundColor: theme.isDark ? 'rgba(212,175,90,0.12)' : '#f2e8dd',
+                borderColor: theme.isDark ? 'rgba(212,175,90,0.35)' : 'transparent',
+                color: theme.accentHex,
+              }}
+            >
+              2027 İHRACAT &amp; 3D KOLEKSİYON
             </span>
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[#291f1a]">
+            <h1 className={cn('text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]', theme.fontStyle === 'serif' && 'font-serif font-medium')} style={{ color: theme.textPrimary }}>
               {theme.heroTitle}
             </h1>
-            <p className="text-sm sm:text-base leading-relaxed text-[#756258]">{theme.heroSubtitle}</p>
+            <p className="text-sm sm:text-base leading-relaxed" style={{ color: theme.textMuted }}>{theme.heroSubtitle}</p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a href="#catalog" className="px-7 py-3.5 rounded-full text-xs font-semibold text-white" style={{ backgroundColor: theme.accentHex }}>
+              <button type="button" onClick={() => goToPage('catalog')} className="px-7 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer" style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}>
                 {t.ctaExplore}
-              </a>
-              <button type="button" onClick={() => jumpToStudio('3d')} className="px-7 py-3.5 rounded-full bg-[#f2e8dd] text-[#291f1a] text-xs font-semibold cursor-pointer">
-                {t.cta3D}
+              </button>
+              <button
+                type="button"
+                onClick={() => goToPage('studio3d')}
+                className="px-7 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider cursor-pointer border"
+                style={{
+                  backgroundColor: theme.isDark ? 'rgba(255,255,255,0.06)' : '#f2e8dd',
+                  borderColor: theme.isDark ? 'rgba(255,255,255,0.16)' : 'transparent',
+                  color: theme.textPrimary,
+                }}
+              >
+                ✨ {t.cta3D}
               </button>
             </div>
           </div>
-          <div className="lg:col-span-7 relative h-[360px] sm:h-[440px] rounded-[36px] overflow-hidden border border-stone-200 bg-[#f2e8dd]">
-            <model-viewer
-              src={showroomProduct.fullRoomModelUrl}
-              alt={showroomProduct.name}
-              camera-controls
-              auto-rotate
-              ar
-              ar-modes="scene-viewer quick-look"
-              ar-scale="fixed"
-              shadow-intensity="1"
-              exposure="1"
-              style={{ width: '100%', height: '100%', backgroundColor: 'transparent' } as any}
-            />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-white/92 backdrop-blur-md px-5 py-3 rounded-full text-xs shadow-sm">
-              <span className="font-semibold text-[#291f1a]">{getProductName(showroomProduct)}</span>
-              <span className="font-bold" style={{ color: theme.accentHex }}>{formatMoney(showroomProduct.price)}</span>
+          <div
+            className="lg:col-span-7 relative h-[360px] sm:h-[460px] rounded-[32px] overflow-hidden border shadow-2xl"
+            style={{
+              borderColor: theme.isDark ? 'rgba(212,175,90,0.32)' : 'rgba(214,211,209,0.8)',
+              backgroundColor: theme.bgCard,
+            }}
+          >
+            <img src={theme.heroImage} alt={theme.brandName} className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3 bg-black/65 backdrop-blur-md border border-white/15 px-5 py-3.5 rounded-2xl text-xs text-white">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {theme.logoImage && <img src={theme.logoImage} alt={theme.brandName} className="w-8 h-8 rounded-full object-cover border border-amber-400/50" />}
+                <div className="truncate">
+                  <div className="font-serif font-bold tracking-wider">{theme.brandName}</div>
+                  <div className="text-[10.5px] text-stone-300">{storeCity} · 360° 3D &amp; İhracat</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => goToPage('studio3d')}
+                className="px-4 py-2 rounded-full text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap cursor-pointer"
+                style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+              >
+                3D Stüdyo →
+              </button>
             </div>
           </div>
         </section>
       )}
 
       {/* ===================================================================== */}
+      {/* 2B. KINETIC SCROLL MARQUEE + 5-CARD COVERFLOW + SWIPEABLE CATALOG     */}
+      {/* ===================================================================== */}
+      <DemoMotionShowcase
+        theme={theme}
+        products={orderedProducts}
+        onSelectCategory={(cat) => {
+          setActiveCat(cat);
+          goToPage('catalog');
+        }}
+        onOpenProduct={(prod) => openProductDetail(prod)}
+        onJump3D={() => goToPage('studio3d')}
+      />
+
+      {/* Home Page Category Visual Banners + Full 6-Product E-Commerce Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pb-10 space-y-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          {[
+            { label: 'Koltuk Takımları', sub: 'Bukle & Şönil Kumaş', cat: 'Koltuk Takımı', img: orderedProducts[0]?.image || '/images/yemek_odasi.png' },
+            { label: 'Yemek Odaları', sub: 'Mermer & Ceviz Masa', cat: 'Yemek Odası', img: orderedProducts[1]?.image || '/images/yemek_odasi.png' },
+            { label: 'Yatak Odaları', sub: 'Özel Ölçü Gardırop', cat: 'Yatak Odası', img: orderedProducts[2]?.image || '/images/yatak_odasi.png' },
+            { label: '3D Canlı Stüdyo', sub: 'Renk & Kumaş Değiştir', cat: '3D', img: theme.heroImage },
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              onClick={() => (b.cat === '3D' ? goToPage('studio3d') : setActiveCat(b.cat))}
+              className="group relative rounded-2xl overflow-hidden aspect-[16/10] text-left border cursor-pointer shadow-sm hover:shadow-xl transition-all"
+              style={{ borderColor: theme.isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)' }}
+            >
+              <img src={b.img} alt={b.label} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="absolute bottom-3 left-3.5 right-3.5 text-white">
+                <div className="text-[10px] uppercase tracking-wider text-white/75">{b.sub}</div>
+                <div className="text-sm sm:text-base font-serif font-bold leading-tight mt-0.5">{b.label} →</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pb-14 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4" style={{ borderColor: theme.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' }}>
+          <div>
+            <div className="text-[10.5px] font-extrabold uppercase tracking-[0.22em]" style={{ color: theme.accentHex }}>
+              {theme.brandName} · TÜM KOLEKSİYON
+            </div>
+            <h2 className={cn('text-2xl sm:text-3xl font-bold mt-0.5', theme.fontStyle === 'serif' && 'font-serif font-medium')} style={{ color: theme.textPrimary }}>
+              Öne Çıkan Mobilya Takımları
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['Tümü', 'Koltuk Takımı', 'Yemek Odası', 'Yatak Odası'].map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setActiveCat(c)}
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer"
+                style={
+                  activeCat === c
+                    ? { backgroundColor: theme.accentHex, color: theme.accentTextHex, borderColor: theme.accentHex }
+                    : { borderColor: theme.isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)', color: theme.textMuted }
+                }
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {(activeCat === 'Tümü' ? orderedProducts : orderedProducts.filter((x) => x.category === activeCat)).map((prod) => (
+            <div
+              key={prod.id}
+              className="group rounded-[24px] overflow-hidden border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between"
+              style={{
+                backgroundColor: theme.bgCard,
+                borderColor: theme.isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+              }}
+            >
+              <div>
+                <div className="relative aspect-[4/3] overflow-hidden cursor-pointer" onClick={() => openProductDetail(prod)}>
+                  <img src={prod.image} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  <span
+                    className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider"
+                    style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+                  >
+                    {prod.category}
+                  </span>
+                </div>
+                <div className="p-5 space-y-2">
+                  <h3 className={cn('text-base sm:text-lg font-bold leading-snug', theme.fontStyle === 'serif' && 'font-serif font-medium')} style={{ color: theme.textPrimary }}>
+                    {prod.name}
+                  </h3>
+                  <p className="text-xs line-clamp-2 leading-relaxed" style={{ color: theme.textMuted }}>
+                    {prod.description}
+                  </p>
+                  <div className="flex items-center gap-1.5 pt-1">
+                    {prod.colors.slice(0, 5).map((col) => (
+                      <span key={col.name} title={col.name} className="w-3.5 h-3.5 rounded-full border border-black/15" style={{ backgroundColor: col.hex }} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="px-5 pb-5 pt-1 flex items-center justify-between gap-2">
+                {layoutKey === 'nordika' || layoutKey === 'aura-luxe' ? (
+                  <button
+                    type="button"
+                    onClick={() => openWhatsApp(prod)}
+                    className="text-xs font-bold underline cursor-pointer"
+                    style={{ color: theme.accentHex }}
+                  >
+                    Teklif Al →
+                  </button>
+                ) : (
+                  <span className="text-sm font-extrabold" style={{ color: theme.accentHex }}>
+                    {formatMoney(prod.price)}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => goToPage('studio3d')}
+                  className="px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer"
+                  style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
+                >
+                  <Box size={12} /> 3D Gör
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      </>
+      )}
+
+      {/* ===================================================================== */}
       {/* 3. FIVE COMPLETELY DIFFERENT PRODUCT CARD ARCHITECTURES               */}
       {/* ===================================================================== */}
+      {(activePage === 'catalog' && layoutKey !== 'nordika' && layoutKey !== 'aura-luxe') && (
       <section id="catalog" className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-6" style={{ borderColor: theme.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }}>
           <div className="space-y-1">
@@ -716,7 +1179,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
                   onClick={() => setActiveCat(cat)}
                   className={cn(
                     'px-4 py-2 text-xs font-medium transition-all cursor-pointer border',
-                    theme.slug === 'aura-luxe' ? 'rounded-none' : 'rounded-full',
+                    layoutKey === 'aura-luxe' ? 'rounded-none' : 'rounded-full',
                     active ? 'border-transparent' : theme.borderClass
                   )}
                   style={active ? { backgroundColor: theme.accentHex, color: theme.accentTextHex } : { color: theme.textMuted }}
@@ -730,7 +1193,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               onClick={() => setFiltersOpen(!filtersOpen)}
               className={cn(
                 'px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5',
-                theme.slug === 'aura-luxe' ? 'rounded-none' : 'rounded-full',
+                layoutKey === 'aura-luxe' ? 'rounded-none' : 'rounded-full',
                 theme.borderClass
               )}
               style={filtersOpen ? { borderColor: theme.accentHex, color: theme.accentHex } : { color: theme.textMuted }}
@@ -807,7 +1270,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         )}
 
         {/* CARD ARCHITECTURE 1: AURA LUXE — Tall Full-Bleed Dark Editorial Poster Cards */}
-        {theme.slug === 'aura-luxe' && (
+        {layoutKey === 'aura-luxe' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProducts.map((p) => (
               <article
@@ -842,7 +1305,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         )}
 
         {/* CARD ARCHITECTURE 2: NORDİKA — Borderless Scandinavian Floating Photo Tiles */}
-        {theme.slug === 'nordika' && (
+        {layoutKey === 'nordika' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
             {filteredProducts.map((p) => (
               <article key={p.id} className="group flex flex-col">
@@ -891,7 +1354,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         )}
 
         {/* CARD ARCHITECTURE 3: VELVET & CO. — Horizontal Architectural Split Cards */}
-        {theme.slug === 'velvet-co' && (
+        {layoutKey === 'velvet-co' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
             {filteredProducts.map((p) => (
               <article
@@ -939,7 +1402,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         )}
 
         {/* CARD ARCHITECTURE 4: SARAYLI HOME — Classic Double-Bordered Centered Cream Cards */}
-        {theme.slug === 'sarayli' && (
+        {layoutKey === 'sarayli' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredProducts.map((p) => (
               <article key={p.id} className="group bg-white p-2.5 rounded-xl border border-stone-200 hover:border-[#9f7a34] transition-all flex flex-col">
@@ -994,7 +1457,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         )}
 
         {/* CARD ARCHITECTURE 5: MODA LİNE — Asymmetric Modern Lookbook Cards with Floating Price Pill */}
-        {theme.slug === 'modaline' && (
+        {layoutKey === 'modaline' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredProducts.map((p) => (
               <article
@@ -1051,13 +1514,16 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
           </div>
         )}
       </section>
+      )}
 
       {/* ===================================================================== */}
       {/* 4. FIVE COMPLETELY DIFFERENT REVIEW SECTIONS                          */}
       {/* ===================================================================== */}
+      {activePage === 'home' && (
+      <>
 
       {/* REVIEWS 1: AURA LUXE — Single Editorial Quote Spotlight */}
-      {theme.slug === 'aura-luxe' && (
+      {layoutKey === 'aura-luxe' && (
         <section id="reviews" className="border-t border-white/10 py-16 sm:py-24 px-4 sm:px-8 bg-[#151519]">
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <Quote size={28} className="mx-auto opacity-45" style={{ color: theme.accentHex }} />
@@ -1089,7 +1555,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* REVIEWS 2: NORDİKA — 2-Column Airy Soft Cards with Sage Avatars */}
-      {theme.slug === 'nordika' && (
+      {layoutKey === 'nordika' && (
         <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-8">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -1120,7 +1586,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* REVIEWS 3: VELVET & CO. — Border-Left Brass Architectural Columns */}
-      {theme.slug === 'velvet-co' && (
+      {layoutKey === 'velvet-co' && (
         <section id="reviews" className="border-t border-emerald-900/60 py-16 px-4 sm:px-8 bg-[#12221c]">
           <div className="max-w-7xl mx-auto space-y-10">
             <div className="flex items-center justify-between gap-4">
@@ -1142,7 +1608,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* REVIEWS 4: SARAYLI HOME — Classic Trust Score Card + 3 Warm Ivory Cards */}
-      {theme.slug === 'sarayli' && (
+      {layoutKey === 'sarayli' && (
         <section id="reviews" className="border-t border-stone-200 py-16 px-4 sm:px-8 bg-white">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <div className="lg:col-span-3 rounded-xl p-6 bg-[#f2ede4] border border-stone-200 flex flex-col justify-center text-center space-y-2">
@@ -1169,7 +1635,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
       )}
 
       {/* REVIEWS 5: MODA LİNE — Modern Compact Social Chips */}
-      {theme.slug === 'modaline' && (
+      {layoutKey === 'modaline' && (
         <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-8 py-14 space-y-6">
           <div className="text-center space-y-1">
             <span className="text-xs font-semibold" style={{ color: theme.accentHex }}>Onaylı Müşteri Deneyimleri</span>
@@ -1210,15 +1676,12 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               </div>
               <button
                 type="button"
-                onClick={() => setShowroomModalOpen(true)}
+                onClick={() => goToPage('studio3d')}
                 className="px-6 py-3.5 rounded-full text-xs font-semibold flex items-center gap-2 cursor-pointer flex-shrink-0 shadow-md transition-transform hover:scale-[1.02]"
                 style={{ backgroundColor: theme.accentHex, color: theme.accentTextHex }}
               >
-                <Box size={15} /> 3D Showroom &amp; AR Penceresini Aç
+                <Box size={15} /> 3D Galeri Stüdyosunu Aç
               </button>
-            </div>
-            <div className="-mx-4 sm:-mx-8">
-              <EuropeExportAndB2B brandName={theme.brandName} accentHex={theme.accentHex} isDark={theme.isDark} whatsappPhone={theme.whatsappPhone} />
             </div>
           </div>
         </section>
@@ -1238,7 +1701,6 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               {[
                 { id: '3d' as StudioTab, label: t.tab3D, icon: <Box size={14} /> },
                 { id: 'ai-room' as StudioTab, label: t.tabAIRoom, icon: <Camera size={14} /> },
-                { id: 'export' as StudioTab, label: t.tabExport, icon: <Globe size={14} /> },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -1433,11 +1895,14 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </div>
       )}
 
+      </>
+      )}
+
       {/* ===================================================================== */}
       {/* 6. FIVE DISTINCT FOOTERS                                              */}
       {/* ===================================================================== */}
 
-      {theme.slug === 'aura-luxe' && (
+      {layoutKey === 'aura-luxe' && (
         <footer id="footer" className="border-t border-white/10 bg-[#0b0b0e] py-14 px-4 sm:px-8 text-xs text-neutral-400">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
             <div className="space-y-2">
@@ -1445,15 +1910,15 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               <p className="max-w-sm">İnegöl’den 28 ülkeye lüks el işçiliği mobilya ve özel proje çözümleri.</p>
             </div>
             <div className="flex flex-wrap gap-8">
-              <div><div className="text-white font-medium mb-1">Showroom</div>Mahmudiye Mah. İnegöl, Bursa</div>
-              <div><div className="text-white font-medium mb-1">VIP Hat</div>+90 507 756 78 87</div>
+              <div><div className="text-white font-medium mb-1">Showroom</div>{storeAddress}</div>
+              <div><div className="text-white font-medium mb-1">VIP Hat</div>{storePhone}</div>
               <div><div className="text-white font-medium mb-1">Güvence</div>2 Yıl Garanti • 12 Taksit</div>
             </div>
           </div>
         </footer>
       )}
 
-      {theme.slug === 'nordika' && (
+      {layoutKey === 'nordika' && (
         <footer id="footer" className="bg-[#e9e6de] rounded-t-[40px] mt-10 py-14 px-4 sm:px-8 text-xs text-[#59554e]">
           <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="md:col-span-2 space-y-2">
@@ -1468,22 +1933,22 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
             </div>
             <div className="space-y-1.5">
               <div className="font-semibold text-[#1d1c1a]">İletişim</div>
-              <div>İnegöl / Bursa</div>
-              <div>+90 507 756 78 87</div>
+              <div>{storeAddress}</div>
+              <div>{storePhone}</div>
             </div>
           </div>
         </footer>
       )}
 
-      {theme.slug === 'velvet-co' && (
+      {layoutKey === 'velvet-co' && (
         <footer id="footer" className="border-t border-emerald-900/60 bg-[#0b1511] py-14 px-4 sm:px-8 text-center text-xs text-[#9cb0a7] space-y-4">
           <div className="text-2xl font-serif italic text-[#f4f1ea]">{theme.brandName}</div>
           <div className="w-12 h-px mx-auto" style={{ backgroundColor: theme.accentHex }} />
-          <p className="max-w-md mx-auto">İnegöl Mobilya Atölyesi • Mahmudiye Mah. Bursa • +90 507 756 78 87 • TR / EN / DE İhracat</p>
+          <p className="max-w-md mx-auto">{theme.brandName} • {storeAddress} • {storePhone} • TR / EN / DE</p>
         </footer>
       )}
 
-      {theme.slug === 'sarayli' && (
+      {layoutKey === 'sarayli' && (
         <footer id="footer" className="bg-[#efe9df] border-t border-stone-200 py-14 px-4 sm:px-8 text-xs text-[#695f54]">
           <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-2">
@@ -1498,8 +1963,8 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
             </div>
             <div className="space-y-1.5">
               <div className="font-semibold text-[#241e18]">Adres</div>
-              <div className="flex items-center gap-1.5"><MapPin size={13} /> Mahmudiye Mah. İnegöl, Bursa</div>
-              <div className="flex items-center gap-1.5"><Phone size={13} /> +90 507 756 78 87</div>
+              <div className="flex items-center gap-1.5"><MapPin size={13} /> {storeAddress}</div>
+              <div className="flex items-center gap-1.5"><Phone size={13} /> {storePhone}</div>
             </div>
             <div className="space-y-2">
               <div className="font-semibold text-[#241e18]">Hızlı Danışmanlık</div>
@@ -1511,7 +1976,7 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
         </footer>
       )}
 
-      {theme.slug === 'modaline' && (
+      {layoutKey === 'modaline' && (
         <footer id="footer" className="bg-[#241a15] text-[#e7dcd4] rounded-t-[36px] mt-10 py-14 px-4 sm:px-8 text-xs">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
             <div className="space-y-2">
@@ -1519,8 +1984,8 @@ export default function DemoStorefront({ theme: baseTheme }: { theme: DemoThemeC
               <p className="text-[#baa99e] max-w-sm">Modern yaşam alanları için sıcak dokular, 3D tasarım deneyimi ve hızlı teslimat.</p>
             </div>
             <div className="flex flex-wrap items-center gap-6 text-[#d2c4ba]">
-              <span>İnegöl / Bursa</span>
-              <span>+90 507 756 78 87</span>
+              <span>{storeAddress}</span>
+              <span>{storePhone}</span>
               <button type="button" onClick={() => openWhatsApp()} className="px-5 py-2.5 rounded-full text-white font-semibold cursor-pointer" style={{ backgroundColor: theme.accentHex }}>
                 Sipariş &amp; Destek
               </button>
